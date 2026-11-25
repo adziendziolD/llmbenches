@@ -50,19 +50,89 @@ def stats(values):
     }
 
 
+def longctx_summary(path):
+    """<cfg>.longctx.json von tools/stdbench.py: Kontext-Skalierung und Abrufaufgaben, verdichtet."""
+    doc = json.load(open(path))
+    rows = doc.get("rows", [])
+    scaling = sorted(({**{k: r.get(k) for k in ("target", "prompt_n", "prompt_tps", "ttft_ms", "tps",
+                                                 "error", "skipped")},
+                       "acceptance": round(r["draft_accepted"] / r["draft_n"], 3) if r.get("draft_n") else None}
+                      for r in rows if r["kind"] == "scaling"), key=lambda r: r["target"])
+    cells = {}
+    for r in rows:
+        if r["kind"] != "niah":
+            continue
+        c = cells.setdefault(r["task"], {}).setdefault(str(r["target"]), [])
+        c.append({"score": r.get("score"), "prompt_n": r.get("prompt_n"), "error": r.get("error"),
+                  "skipped": r.get("skipped"), "from_reasoning": r.get("from_reasoning"),
+                  "answer": r.get("answer"), "expected": r.get("expected")})
+    tasks = {}
+    for t, by_len in cells.items():
+        tasks[t] = {L: {"score": round(st.fmean(x["score"] for x in xs if x["score"] is not None), 3)
+                        if any(x["score"] is not None for x in xs) else None,
+                        "n": len(xs),
+                        "status": "ok" if any(x["score"] is not None for x in xs)
+                        else ("skipped" if any(x["skipped"] for x in xs) else "error"),
+                        "note": next((x["skipped"] or x["error"] for x in xs if x["skipped"] or x["error"]), None),
+                        "prompt_n": next((x["prompt_n"] for x in xs if x["prompt_n"]), None),
+                        "from_reasoning": any(x["from_reasoning"] for x in xs),
+                        "answer": next((x["answer"] for x in xs if x["answer"]), None),
+                        "expected": next((x["expected"] for x in xs if x["expected"]), None)}
+                    for L, xs in by_len.items()}
+    by_len = {}
+    for L in doc.get("lengths", []):
+        sc = [r["score"] for r in rows if r["kind"] == "niah" and r["target"] == L and "score" in r]
+        by_len[str(L)] = round(st.fmean(sc), 3) if sc else None
+    allsc = [r["score"] for r in rows if "score" in r]
+    return {"lengths": doc.get("lengths", []), "tasks_order": doc.get("tasks", list(tasks)),
+            "scaling": scaling, "tasks": tasks, "by_length": by_len,
+            "overall": round(st.fmean(allsc), 3) if allsc else None,
+            "n_scored": len(allsc), "n_skipped": sum(1 for r in rows if r.get("skipped")),
+            "n_error": sum(1 for r in rows if r.get("error")),
+            "budget_s": doc.get("budget_s"), "elapsed_s": doc.get("elapsed_s"),
+            "answer_tokens": doc.get("answer_tokens"), "no_think": doc.get("no_think")}
+
+
+def code_summary(path):
+    """<cfg>.code.json von tools/stdbench.py: pass@1 je Coding-Benchmark."""
+    doc = json.load(open(path))
+    rows = doc.get("rows", [])
+    return {"summary": doc.get("summary", {}), "benches": doc.get("benches", []),
+            "elapsed_s": doc.get("elapsed_s"), "code_tokens": doc.get("code_tokens"),
+            "no_think": doc.get("no_think"), "sandbox": doc.get("sandbox"),
+            "truncated": sum(1 for r in rows if r.get("truncated")),
+            "failed": [{"id": r["id"], "why": r.get("why") or r.get("error") or ""}
+                       for r in rows if not r.get("passed")]}
+
+
 def load_backend(bdir):
     """Ein Backend-Ordner: je Konfiguration eine <cfg>.json, dazu run.log und <cfg>.server.log."""
     vram = vram_from_log(os.path.join(bdir, "run.log"))
     cfgs = {}
     seen = set()
+    longctx, code = {}, {}
     for fn in sorted(os.listdir(bdir)):
-        if fn.endswith(".json"):
+        if fn.endswith(".progress.json"):
+            continue   # Fortschritt fuer den Router-Tab (stdbench), kein Ergebnis
+        if fn.endswith(".code.json"):
+            code[fn[:-len(".code.json")]] = code_summary(os.path.join(bdir, fn))
+            seen.add(fn[:-len(".code.json")])
+        elif fn.endswith(".longctx.json"):
+            longctx[fn[:-len(".longctx.json")]] = longctx_summary(os.path.join(bdir, fn))
+            seen.add(fn[:-len(".longctx.json")])
+        elif fn.endswith(".json"):
             seen.add(fn[:-5])
         elif fn.endswith(".server.log"):
             seen.add(fn[:-len(".server.log")])
     for cfg in sorted(seen):
         jpath = os.path.join(bdir, cfg + ".json")
         logpath = os.path.join(bdir, cfg + ".server.log")
+        if not os.path.exists(jpath) and (cfg in longctx or cfg in code):
+            # nur Zusatztests von stdbench (Langkontext, Coding), keine Durchsatzmessung
+            cfgs[cfg] = {"status": "ctxonly", "vram_gib": vram.get(cfg)}
+            if cfg in longctx: cfgs[cfg]["longctx"] = longctx[cfg]
+            if cfg in code: cfgs[cfg]["code"] = code[cfg]
+            continue
         if not os.path.exists(jpath):
             cfgs[cfg] = {"status": "failed", "error": error_from_log(logpath) or "kein Ergebnis",
                          "vram_gib": vram.get(cfg)}
@@ -89,6 +159,10 @@ def load_backend(bdir):
         overall["acceptance"] = round(tot_da / tot_dn * 100, 1) if tot_dn else None
         overall["mean_len"] = round(tot_pn / (tot_pn - tot_da), 2) if tot_dn and tot_pn > tot_da else None
         cfgs[cfg] = {"status": "ok", "vram_gib": vram.get(cfg), "prompts": prompts, "overall": overall}
+        if cfg in longctx:
+            cfgs[cfg]["longctx"] = longctx[cfg]
+        if cfg in code:
+            cfgs[cfg]["code"] = code[cfg]
     return cfgs
 
 

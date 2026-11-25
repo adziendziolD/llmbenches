@@ -83,6 +83,59 @@ jeweiligen Backends.
 Danach `python3 tools/collect.py` ausfuehren. Das Skript schreibt `data.json` und `data.js`;
 beide liegen im Repo, damit die Seite auch ohne Webserver etwas anzuzeigen hat.
 
+## Standardtest: Durchsatz, Kontext-Skalierung, Needle in a Haystack, Coding
+
+`tools/stdbench.py` misst ein Modell an jedem OpenAI-kompatiblen Endpunkt (llama-server, Radiance,
+llm-router) in drei Teilen und schreibt direkt in einen Laufordner:
+
+1. **Durchsatz** wie bisher: die drei Prompts aus `tools/stdprompts.json`, 256 Tokens, greedy,
+   ein Warmlauf -> `<cfg>.json`.
+2. **Kontext-Skalierung**: je Laenge (Standard 4k, 16k, 32k, 64k Token) ein Buchtext ohne Nadel,
+   gemessen werden Prefill-Rate, Zeit bis zum ersten Token und Decode-Rate in dieser Tiefe.
+3. **Abruf im langen Kontext** nach NVIDIAs [RULER](https://github.com/NVIDIA/RULER): dieselben
+   Vorlagen, Nadelsaetze und dieselbe Bewertung (`string_match_all`). Kernsatz: eine Nadel bei
+   10/50/90 % Tiefe, vier Nadeln mit Ablenkern, ein Schluessel mit vier Werten, vier Schluessel
+   zugleich, Variablenkette. `--tasks all` nimmt Rauschen-, UUID- und Nur-Nadeln-Heuhaufen dazu.
+
+4. **Coding**: OpenAI [HumanEval](https://github.com/openai/human-eval) (164 Aufgaben) und Google
+   [MBPP sanitized](https://github.com/google-research/google-research/tree/master/mbpp) (427),
+   pass@1 greedy, die Unit-Tests werden wirklich ausgefuehrt. Gefragt wird wie bei EvalPlus bzw. im
+   MBPP-Original. Aufgaben laufen in fester Reihenfolge abwechselnd aus beiden Sammlungen, so viele
+   ins Budget passen (Standard 40 % davon, `--code-share`); bei kleiner Stichprobe nennt die Seite
+   ein 95 %-Intervall. Der erzeugte Code laeuft in `bwrap` ohne Netz, mit schreibgeschuetztem
+   System, ausgeblendetem `/home` und Speicher-/CPU-Grenzen. Alle Musterloesungen beider
+   Sammlungen bestehen den Rahmen (geprueft 2026-11-24).
+
+Teil 2 und 3 landen in `<cfg>.longctx.json`, Teil 4 in `<cfg>.code.json`; die Seite zeigt sie im Abschnitt "Langer Kontext" als
+Tabelle und als farbiges Raster Aufgabe x Laenge.
+
+```
+tools/stdbench.py --url http://127.0.0.1:8888 --model inkling2-mini --key "$KEY" \
+    --run runs/2026-11-24-thema --backend radiance --cfg baseline
+python3 tools/collect.py
+```
+
+Ohne Zeitlimit laeuft alles (Standard): alle Laengen und Aufgaben, das ganze HumanEval (164) und
+MBPP (427). Das dauert je nach Modell eine bis mehrere Stunden; `--code-limit N` nimmt je
+Coding-Sammlung nur die ersten N einer festen, mit `--seed` gemischten Reihenfolge, damit Laeufe
+vergleichbar bleiben. Mit `--budget SEKUNDEN` laufen die Anfragen nach Wichtigkeit (erst je Laenge
+Skalierung und die Nadel in 50 % Tiefe, dann Ablenker und Mehrfachwerte, dann der Rest; dem
+Coding-Teil bleiben `--code-share` = 40 %), Ausgelassenes zeigt die Seite als "Zeit". Weitere
+Schalter: `--lengths`, `--reps`, `--answer-tokens` (Reasoning zaehlt mit), `--no-think`,
+`--parts speed,ctx,code`, `--code-tokens`. Die `meta.json` des Laufs schreibt man wie immer selbst.
+
+**MTP / Drafter**: Liefert der Server `timings.draft_n` und `draft_n_accepted` (llama-server und
+Radiance tun das), erfasst stdbench die Akzeptanz in allen Teilen: im Durchsatz wie bisher, bei der
+Kontext-Skalierung je Tiefe und beim Coding je Sammlung. Den Vergleich mit und ohne MTP macht man
+wie immer ueber zwei Konfigurationen desselben Laufs (`--cfg baseline` ohne, `--cfg mtp` mit
+Draft-Kopf, Server dazwischen neu gestartet); `baseline` ist der Bezug fuer den Speedup.
+
+Der Heuhaufen ist gemeinfreie Literatur von Project Gutenberg (Pride and Prejudice, Sherlock Holmes,
+Moby Dick, A Tale of Two Cities, zusammen rund 800k Token) statt RULERs Paul-Graham-Essays. Die
+Buecher werden beim ersten Lauf ueber Gutenberg-Spiegel nach `tools/_cache/` geladen (nicht im Repo).
+Jede Anfrage beginnt an einer anderen Stelle im Text, damit ein Prefix-Cache die Prefill-Messung
+nicht schoent.
+
 ## MTP-Draft-Head selbst schneiden
 
 **Meistens ist das unnoetig, nachgetragen am 2026-09-14.** Seit llama.cpp b10440

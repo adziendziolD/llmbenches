@@ -63,6 +63,21 @@ svg { display: block; width: 100%; height: auto; }
 .legend span { display: flex; align-items: center; gap: 6px; }
 .sw { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
 .empty { color: var(--muted); font-style: italic; padding: 30px 0; text-align: center; }
+td.cell { text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; min-width: 64px; }
+td.cell.skip { color: var(--muted); font-weight: 400; font-style: italic; }
+.lc-head { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; margin-bottom: 6px; }
+.lc-score { font-size: 20px; font-weight: 700; color: var(--accent); }
+.hdr-ctl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.cmp-pick { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; }
+.cmp-pick select { width: 100%; }
+.tagA, .tagB { display: inline-block; min-width: 20px; text-align: center; border-radius: 4px; padding: 0 5px;
+  font-weight: 700; color: #fff; font-size: 12.5px; }
+.tagA { background: var(--c1); } .tagB { background: var(--c2); }
+td.good { color: var(--accent); font-weight: 600; } td.bad { color: var(--warn); font-weight: 600; }
+td.diffv { font-weight: 600; }
+tr.diffrow td:first-child { border-left: 3px solid var(--c3); }
+th.sep, td.sep { border-left: 1px solid var(--line); }
 </style>
 </head>
 <body>
@@ -72,9 +87,12 @@ svg { display: block; width: 100%; height: auto; }
       <h1>llmbenches</h1>
       <div class="sub" id="gen"></div>
     </div>
-    <label class="sub">Messlauf
-      <select id="runsel"></select>
-    </label>
+    <div class="hdr-ctl">
+      <label class="sub">Messlauf
+        <select id="runsel"></select>
+      </label>
+      <button id="cmpbtn" aria-pressed="false" title="zwei Messungen gegenueberstellen">Vergleichen</button>
+    </div>
   </header>
   <main id="app"><div class="empty">Lade Daten&nbsp;…</div></main>
 </div>
@@ -103,6 +121,10 @@ let DATA = null, runIdx = 0, scope = 'overall';
 /* Deeplink: #run=<id>[&scope=<prompt>] waehlt Messlauf und Prompt-Ansicht vor. */
 const stamp = r => r.timestamp ? r.timestamp.slice(0, 16).replace('T', ' ') : (r.date || '');
 function writeHash() {
+  if (cmp) {
+    try { history.replaceState(null, '', '#' + new URLSearchParams({ cmp: cmp.a + '~' + cmp.b })); } catch (e) { /* Vorschau */ }
+    return;
+  }
   const run = DATA && DATA.runs[runIdx];
   if (!run) return;
   const p = new URLSearchParams({ run: run.id });
@@ -111,6 +133,12 @@ function writeHash() {
 }
 function selectFromHash() {
   const p = new URLSearchParams(location.hash.slice(1));
+  if (p.get('cmp')) {
+    const [a, b] = p.get('cmp').split('~');
+    const keys = new Set(entries().map(x => x.key));
+    if (keys.has(a) && keys.has(b)) { cmp = { a, b }; return true; }
+  }
+  cmp = null;
   const i = p.get('run') ? DATA.runs.findIndex(r => r.id === p.get('run')) : -1;
   if (i < 0) return false;
   runIdx = i;
@@ -123,7 +151,7 @@ function selectFromHash() {
 
 // Gruppierte Balken mit Spannweite als Fehlerbalken.
 // groups: [{label, bars:[{label, value, lo, hi, color, tag}]}]
-function barChart(groups, { unit = '', ref = null, refLabel = '' } = {}) {
+function barChart(groups, { unit = '', ref = null, refLabel = '', dec = null } = {}) {
   const W = 1000, padL = 54, padR = 16, padT = 18, padB = 52;
   const gGap = 44, bGap = 7;
   const nBars = groups.reduce((s, g) => s + g.bars.length, 0);
@@ -135,7 +163,9 @@ function barChart(groups, { unit = '', ref = null, refLabel = '' } = {}) {
   const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img' });
 
   // Gitter
-  const step = max > 60 ? 20 : max > 30 ? 10 : max > 12 ? 5 : 1;
+  // grosse Werte (Prefill in t/s) mit runder Schrittweite, sonst wie bisher
+  const nice = m => { const e = 10 ** Math.floor(Math.log10(m)); return [1, 2, 5, 10].map(f => f * e).find(v => v >= m); };
+  const step = max > 150 ? nice(max / 6) : max > 60 ? 20 : max > 30 ? 10 : max > 12 ? 5 : 1;
   for (let v = 0; v <= max; v += step) {
     svg.append(svgEl('line', { x1: padL, x2: W - padR, y1: y(v), y2: y(v),
       stroke: 'var(--line)', 'stroke-width': 1 }));
@@ -170,7 +200,7 @@ function barChart(groups, { unit = '', ref = null, refLabel = '' } = {}) {
         }
         const lbl = svgEl('text', { x: x + barW / 2, y: y(b.hi ?? b.value) - 7, 'text-anchor': 'middle',
           fill: 'var(--ink)', 'font-size': 12, 'font-weight': 600 });
-        lbl.textContent = fmt(b.value, unit === '%' ? 1 : 2) + unit;
+        lbl.textContent = fmt(b.value, dec ?? (unit === '%' ? 1 : 2)) + unit;
         svg.append(lbl);
         if (b.tag) {
           const t2 = svgEl('text', { x: x + barW / 2, y: y(b.hi ?? b.value) - 22, 'text-anchor': 'middle',
@@ -246,13 +276,341 @@ const beLabel = (run, b) => run.backends?.[b]?.label || b;
 const pick = (entry, scope) => !entry || entry.status !== 'ok' ? null
   : (scope === 'overall' ? entry.overall : entry.prompts?.[scope]);
 
+/* ---------- Langer Kontext (tools/stdbench.py) ---------- */
+const TASK_LABELS = {
+  'niah_single_2@10': '1 Nadel im Buchtext, 10 % Tiefe',
+  'niah_single_2@50': '1 Nadel im Buchtext, 50 % Tiefe',
+  'niah_single_2@90': '1 Nadel im Buchtext, 90 % Tiefe',
+  'niah_single_1': '1 Nadel im Rauschen',
+  'niah_single_3': '1 Nadel, Wert ist eine UUID',
+  'niah_multikey_1': '4 Nadeln, 1 gefragt (Ablenker)',
+  'niah_multikey_2': 'Heuhaufen nur aus Nadeln, 1 gefragt',
+  'niah_multivalue': '1 Schluessel, 4 Werte',
+  'niah_multiquery': '4 Schluessel, alle gefragt',
+  'vt': 'Variablenkette ueber 4 Schritte',
+};
+const kTok = n => n >= 1024 ? Math.round(n / 1024) + 'k' : String(n);
+const scoreBg = v => `hsl(${Math.round(v * 130)} 60% 45% / .30)`;
+
+function longctxPanel(run, b, c, lc) {
+  const box = $('div', { class: 'panel', style: 'margin-bottom:14px' });
+  const head = $('div', { class: 'lc-head' }, [
+    $('strong', { text: `${beLabel(run, b)} · ${cfgLabel(run, c)}` }),
+    $('span', { class: 'lc-score', text: lc.overall != null ? fmt(lc.overall * 100, 1) + ' %' : '–' }),
+    $('span', { class: 'sub', text: `Abruf-Score ueber ${lc.n_scored} Aufgaben` +
+      (lc.n_skipped ? `, ${lc.n_skipped} wegen Zeitlimit ausgelassen` : '') +
+      (lc.n_error ? `, ${lc.n_error} mit Fehler` : '') +
+      (lc.elapsed_s != null ? ` · Laufzeit ${Math.round(lc.elapsed_s)} s` + (lc.budget_s ? ` von ${Math.round(lc.budget_s)} s` : '') : '') })]);
+  box.append(head);
+
+  /* Skalierung */
+  if (lc.scaling?.length) {
+    const tb = $('tbody');
+    const withAcc = lc.scaling.some(r => r.acceptance != null);
+    for (const r of lc.scaling) {
+      const note = r.skipped ? 'Zeitlimit' : r.error ? r.error : null;
+      tb.append($('tr', {}, note ? [
+        $('td', { class: 'l', text: kTok(r.target) }),
+        $('td', { class: 'l fail', colspan: withAcc ? 5 : 4, text: note })] : [
+        $('td', { class: 'l', text: kTok(r.target) }),
+        $('td', { class: 'num', text: r.prompt_n ?? '–' }),
+        $('td', { class: 'num', text: fmt(r.prompt_tps, 0) }),
+        $('td', { class: 'num', text: r.ttft_ms != null ? fmt(r.ttft_ms / 1000, 1) + ' s' : '–' }),
+        $('td', { class: 'num', text: fmt(r.tps, 1) }),
+        withAcc ? $('td', { class: 'num', text: r.acceptance != null ? fmt(r.acceptance * 100, 1) + ' %' : '–' }) : null]));
+    }
+    box.append($('h3', { text: 'Kontext-Skalierung' }));
+    box.append($('div', { class: 'scroll' }, $('table', {}, [
+      $('thead', {}, $('tr', {}, [$('th', { class: 'l', text: 'Ziel' }), $('th', { text: 'Prompt-Token' }),
+        $('th', { text: 'Prefill t/s' }), $('th', { text: 'Zeit bis 1. Token' }), $('th', { text: 'Decode t/s' }),
+        withAcc ? $('th', { text: 'Draft-Akzeptanz' }) : null])),
+      tb])));
+  }
+
+  /* Abruf: Aufgabe x Laenge */
+  const lens = lc.lengths.map(String);
+  const tasks = lc.tasks_order.filter(t => lc.tasks[t]);
+  if (tasks.length) {
+    const tb = $('tbody');
+    for (const t of tasks) {
+      const tr = $('tr', {}, [$('td', { class: 'l', text: TASK_LABELS[t] || t, title: t })]);
+      for (const L of lens) {
+        const e = lc.tasks[t][L];
+        if (!e) { tr.append($('td', { class: 'cell skip', text: '' })); continue; }
+        if (e.status !== 'ok') {
+          tr.append($('td', { class: 'cell skip', text: e.status === 'skipped' ? 'Zeit' : 'Fehler',
+            title: e.note || '' }));
+          continue;
+        }
+        const tip = `${e.prompt_n ?? '?'} Token` + (e.expected ? `\nerwartet: ${e.expected.join(', ')}` : '') +
+          (e.answer ? `\nAntwort: ${e.answer.slice(-200)}` : '') + (e.from_reasoning ? '\n(nur im Reasoning gefunden)' : '');
+        tr.append($('td', { class: 'cell', style: `background:${scoreBg(e.score)}`,
+          text: fmt(e.score * 100, 0) + (e.from_reasoning ? '*' : ''), title: tip }));
+      }
+      tb.append(tr);
+    }
+    const avg = $('tr', {}, [$('td', { class: 'l', html: '<strong>Mittel</strong>' })]);
+    for (const L of lens) {
+      const v = lc.by_length[L];
+      avg.append($('td', { class: 'cell' + (v == null ? ' skip' : ''), style: v != null ? `background:${scoreBg(v)}` : '',
+        text: v != null ? fmt(v * 100, 0) : '–' }));
+    }
+    tb.append(avg);
+    box.append($('h3', { text: 'Abruf im langen Kontext (Punkte von 100 je Aufgabe)' }));
+    box.append($('div', { class: 'scroll' }, $('table', {}, [
+      $('thead', {}, $('tr', {}, [$('th', { class: 'l', text: 'Aufgabe' }),
+        ...lens.map(L => $('th', { style: 'text-align:center', text: kTok(+L) + ' Token' }))])), tb])));
+    box.append($('div', { class: 'sub', text: 'RULER-Aufgaben, bewertet mit string_match_all (Anteil der erwarteten Werte in der Antwort). ' +
+      '"Zeit" = wegen des Zeitlimits nicht gemessen. * = Antwort nur im Reasoning, die eigentliche Ausgabe war leer. ' +
+      'Maus ueber eine Zelle zeigt erwartete Werte und Antwort.' }));
+  }
+  return box;
+}
+
+/* ---------- Coding (tools/stdbench.py) ---------- */
+const BENCH_LABELS = { humaneval: 'HumanEval', mbpp: 'MBPP (sanitized)' };
+function codePanel(run, entries) {
+  const benches = [...new Set(entries.flatMap(([, , cd]) => Object.keys(cd.summary)))].sort();
+  const tb = $('tbody');
+  for (const [b, c, cd] of entries) {
+    const tr = $('tr', {}, [$('td', { class: 'l', text: `${beLabel(run, b)} · ${cfgLabel(run, c)}` })]);
+    for (const be of benches) {
+      const e = cd.summary[be];
+      tr.append(e ? $('td', { class: 'cell', style: `background:${scoreBg(e.pass1)}`,
+          title: `${e.passed} von ${e.n} bestanden (Stichprobe aus ${e.of})`,
+          text: `${fmt(e.pass1 * 100, 1)} %` }) : $('td', { class: 'cell skip', text: '–' }));
+      tr.append($('td', { class: 'num sub', text: e ? `${e.passed}/${e.n} · ${fmt(e.ci95[0] * 100, 0)}–${fmt(e.ci95[1] * 100, 0)} %` +
+        (e.tps_median != null ? ` · ${fmt(e.tps_median, 1)} t/s` : '') +
+        (e.acceptance != null ? ` · Akzeptanz ${fmt(e.acceptance * 100, 0)} % (${fmt(e.mean_len, 2)} Tok/Schritt)` : '') : '' }));
+    }
+    tr.append($('td', { class: 'num sub', text: cd.truncated ? `${cd.truncated} abgeschnitten` : '' }));
+    tb.append(tr);
+  }
+  const box = $('div', { class: 'panel scroll' }, [$('table', {}, [
+    $('thead', {}, $('tr', {}, [$('th', { class: 'l', text: 'Konfiguration' }),
+      ...benches.flatMap(be => [$('th', { style: 'text-align:center', text: (BENCH_LABELS[be] || be) + ' pass@1' }),
+        $('th', { text: 'bestanden · 95 %-Intervall · Tempo · Draft' })]),
+      $('th', { text: '' })])), tb])]);
+  box.append($('div', { class: 'sub', text: 'Greedy, eine Antwort je Aufgabe, Tests in einer Sandbox ohne Netz ausgefuehrt (bwrap). ' +
+    'Steht bei "bestanden" weniger als die ganze Sammlung, war es eine feste Stichprobe (gleiche Reihenfolge fuer alle Konfigurationen); das 95 %-Intervall zeigt, wie viel die Zahl dann taugt. ' +
+    '"abgeschnitten" = Antwort erreichte max_tokens.' }));
+  for (const [b, c, cd] of entries) if (cd.failed?.length)
+    box.append($('details', {}, [$('summary', { text: `${beLabel(run, b)} · ${cfgLabel(run, c)}: ${cd.failed.length} nicht bestanden` }),
+      $('pre', { text: cd.failed.map(f => `${f.id}  ${f.why}`).join('\n') })]));
+  return box;
+}
+
+/* ---------- Vergleich zweier Messungen ---------- */
+let cmp = null;   /* { a, b }: Schluessel "<lauf>/<backend>/<konfiguration>" */
+
+/* Alle Messungen (Lauf x Backend x Konfiguration), die Ergebnisse haben, neueste zuerst. */
+function entries() {
+  const out = [];
+  for (const run of DATA.runs) {
+    const list = [];
+    for (const b of Object.keys(run.results)) for (const c of cfgList(run)) {
+      const e = run.results[b][c];
+      if (e && (e.status === 'ok' || e.status === 'ctxonly')) list.push({ run, b, c, e });
+    }
+    for (const x of list) {
+      x.key = `${run.id}/${x.b}/${x.c}`;
+      x.label = `${stamp(run)} · ${run.title || run.id}` +
+        (list.length > 1 ? ` · ${beLabel(run, x.b)} / ${cfgLabel(run, x.c)}` : '');
+      out.push(x);
+    }
+  }
+  return out;
+}
+const kind = x => [x.e.status === 'ok', !!x.e.longctx, !!x.e.code].join();
+const modelOf = x => x.run.model?.Modell || x.run.model?.Model || '';
+
+/* Vorbelegung: B ist die erste Messung des gewaehlten Laufs, A als Bezug die naechstaeltere desselben
+ * Modells mit denselben Teilen, sonst eine mit denselben Teilen, sonst irgendeine andere. So zeigt Δ
+ * "neu gegen alt". */
+function defaultCmp() {
+  const all = entries();
+  const a = all.find(x => x.run === DATA.runs[runIdx]) || all[0];
+  const rest = all.filter(x => x !== a);
+  const after = rest.filter(x => all.indexOf(x) > all.indexOf(a));
+  const b = [...after, ...rest].find(x => modelOf(x) === modelOf(a) && kind(x) === kind(a)) ||
+            [...after, ...rest].find(x => kind(x) === kind(a)) || rest[0] || a;
+  return { a: b.key, b: a.key };
+}
+
+/* Unterschied von B gegen A: ab Faktor 2 als Faktor, sonst in Prozent; bei pp in Prozentpunkten.
+ * Gruen, wenn B in der genannten Richtung besser ist; "÷3" heisst ein Drittel von A. */
+function dcell(a, b, { better = 'up', pp = false } = {}) {
+  if (a == null || b == null || (!pp && !a)) return $('td', { class: 'num sub', text: '–' });
+  let txt, sign;
+  if (pp) {
+    const d = (b - a) * 100;
+    txt = (d > 0 ? '+' : '') + fmt(d, 1) + ' Pkt';
+    sign = Math.abs(d) < 0.05 ? 0 : Math.sign(d);
+  } else {
+    const r = b / a;
+    txt = r >= 2 ? '×' + fmt(r, r >= 10 ? 0 : 1)
+      : r <= 0.5 ? '÷' + fmt(1 / r, 1 / r >= 10 ? 0 : 1)
+      : (r >= 1 ? '+' : '') + fmt((r - 1) * 100, 1) + ' %';
+    sign = Math.abs(r - 1) < 0.005 ? 0 : Math.sign(r - 1);
+  }
+  const good = better === 'up' ? sign > 0 : sign < 0;
+  return $('td', { class: 'num ' + (sign === 0 ? 'sub' : good ? 'good' : 'bad'), text: txt });
+}
+const tdn = (v, d = 1, suf = '') => $('td', { class: 'num', text: v == null ? '–' : fmt(v, d) + suf });
+const tagA = () => $('span', { class: 'tagA', text: 'A' }), tagB = () => $('span', { class: 'tagB', text: 'B' });
+const thAB = (label, sep = true) => [
+  $('th', { class: sep ? 'sep' : '', html: `${label} <span class="tagA">A</span>` }),
+  $('th', { html: `<span class="tagB">B</span>` }), $('th', { text: 'Δ' })];
+const table = (head, rows) => $('div', { class: 'panel scroll' }, $('table', {}, [
+  $('thead', {}, $('tr', {}, head)), $('tbody', {}, rows)]));
+
+function renderCompare() {
+  writeHash();
+  const app = document.getElementById('app');
+  app.replaceChildren();
+  const all = entries();
+  const A = all.find(x => x.key === cmp.a), B = all.find(x => x.key === cmp.b);
+
+  /* Auswahl */
+  const pick2 = (tag, key, set) => {
+    const sel = $('select');
+    for (const x of all) sel.append($('option', { value: x.key, text: x.label }));
+    sel.value = key;
+    sel.onchange = () => { set(sel.value); render(); };
+    return [tag, sel];
+  };
+  const swap = $('button', { text: 'A ⇄ B tauschen' });
+  swap.onclick = () => { cmp = { a: cmp.b, b: cmp.a }; render(); };
+  app.append($('h2', { text: 'Vergleich' }));
+  app.append($('div', { class: 'panel' }, [
+    $('div', { class: 'cmp-pick' }, [...pick2(tagA(), cmp.a, v => { cmp.a = v; }),
+                                    ...pick2(tagB(), cmp.b, v => { cmp.b = v; })]),
+    $('div', { style: 'margin-top:10px' }, swap),
+    $('div', { class: 'sub', style: 'margin-top:8px', text: 'Δ zeigt B gegen A: gruen, wo B besser ist, rot, wo schlechter. ' +
+      'Ab Faktor 2 als Faktor (×3 = dreimal so viel, ÷3 = ein Drittel), darunter in Prozent; Quoten in Prozentpunkten.' })]));
+  if (!A || !B) return;
+
+  /* Steckbrief: Unterschiede markiert */
+  const rows = [];
+  const line = (k, va, vb) => {
+    const diff = (va ?? '') !== (vb ?? '');
+    rows.push($('tr', { class: diff ? 'diffrow' : '' }, [$('td', { class: 'l', text: k }),
+      $('td', { class: 'l' + (diff ? ' diffv' : ''), style: 'white-space:normal', text: va ?? '–' }),
+      $('td', { class: 'l' + (diff ? ' diffv' : ''), style: 'white-space:normal', text: vb ?? '–' })]));
+  };
+  line('Lauf', A.run.title || A.run.id, B.run.title || B.run.id);
+  line('Zeitpunkt', stamp(A.run), stamp(B.run));
+  line('Backend / Konfiguration', `${beLabel(A.run, A.b)} / ${cfgLabel(A.run, A.c)}`, `${beLabel(B.run, B.b)} / ${cfgLabel(B.run, B.c)}`);
+  for (const sec of ['model', 'method']) {
+    const keys = [...new Set([...Object.keys(A.run[sec] || {}), ...Object.keys(B.run[sec] || {})])];
+    for (const k of keys) line(k, A.run[sec]?.[k], B.run[sec]?.[k]);
+  }
+  line('Anlass', A.run.question, B.run.question);
+  app.append($('h2', { text: 'Steckbrief' }));
+  app.append(table([$('th', { class: 'l', text: 'Merkmal' }), $('th', { class: 'l', html: '<span class="tagA">A</span>' }),
+    $('th', { class: 'l', html: '<span class="tagB">B</span>' })], rows));
+  app.append($('div', { class: 'sub', text: 'Markierte Zeilen unterscheiden sich.' }));
+
+  /* Durchsatz */
+  if (A.e.status === 'ok' && B.e.status === 'ok') {
+    const pids = [...new Set([...Object.keys(A.e.prompts), ...Object.keys(B.e.prompts)])];
+    const r = [['alle Prompts', A.e.overall, B.e.overall], ...pids.map(p => [p, A.e.prompts[p], B.e.prompts[p]])]
+      .map(([k, a, b]) => $('tr', {}, [$('td', { class: 'l', text: k }),
+        tdn(a?.median, 1), tdn(b?.median, 1), dcell(a?.median, b?.median),
+        $('td', { class: 'num sep', text: a?.acceptance != null ? fmt(a.acceptance, 1) + ' %' : '–' }),
+        $('td', { class: 'num', text: b?.acceptance != null ? fmt(b.acceptance, 1) + ' %' : '–' }),
+        dcell(a?.acceptance != null ? a.acceptance / 100 : null, b?.acceptance != null ? b.acceptance / 100 : null, { pp: true })]));
+    app.append($('h2', { text: 'Durchsatz (Decode, Median)' }));
+    app.append(table([$('th', { class: 'l', text: 'Prompt' }), ...thAB('t/s', false), ...thAB('Draft-Akzeptanz')], r));
+  }
+
+  /* Langer Kontext */
+  const la = A.e.longctx, lb = B.e.longctx;
+  if (la && lb) {
+    const sa = Object.fromEntries((la.scaling || []).map(r => [r.target, r]));
+    const sb = Object.fromEntries((lb.scaling || []).map(r => [r.target, r]));
+    const lens = [...new Set([...Object.keys(sa), ...Object.keys(sb), ...la.lengths.map(String), ...lb.lengths.map(String)])]
+      .map(Number).sort((x, y) => x - y);
+    const ok = r => r && !r.error && !r.skipped ? r : null;
+    const r = lens.map(L => {
+      const a = ok(sa[L]), b = ok(sb[L]);
+      const ra = la.by_length?.[L], rb = lb.by_length?.[L];
+      return $('tr', {}, [$('td', { class: 'l', text: kTok(L) }),
+        $('td', { class: 'num sep', text: a ? fmt(a.prompt_tps, 0) : '–' }), tdn(b?.prompt_tps, 0), dcell(a?.prompt_tps, b?.prompt_tps),
+        $('td', { class: 'num sep', text: a?.ttft_ms != null ? fmt(a.ttft_ms / 1000, 1) + ' s' : '–' }),
+        tdn(b?.ttft_ms != null ? b.ttft_ms / 1000 : null, 1, ' s'), dcell(a?.ttft_ms, b?.ttft_ms, { better: 'down' }),
+        $('td', { class: 'num sep', text: a ? fmt(a.tps, 1) : '–' }), tdn(b?.tps, 1), dcell(a?.tps, b?.tps),
+        $('td', { class: 'num sep', text: ra != null ? fmt(ra * 100, 0) : '–' }), tdn(rb != null ? rb * 100 : null, 0),
+        dcell(ra, rb, { pp: true })]);
+    });
+    r.push($('tr', {}, [$('td', { class: 'l', html: '<strong>gesamt</strong>' }),
+      $('td', { class: 'l sub sep', colspan: 9, text: `Laufzeit des Langkontext-Teils: A ${la.elapsed_s != null ? Math.round(la.elapsed_s) + ' s' : '–'}, ` +
+        `B ${lb.elapsed_s != null ? Math.round(lb.elapsed_s) + ' s' : '–'}` }),
+      $('td', { class: 'num sep', text: la.overall != null ? fmt(la.overall * 100, 1) : '–' }),
+      tdn(lb.overall != null ? lb.overall * 100 : null, 1), dcell(la.overall, lb.overall, { pp: true })]));
+    app.append($('h2', { text: 'Langer Kontext' }));
+    app.append(table([$('th', { class: 'l', text: 'Laenge' }), ...thAB('Prefill t/s'), ...thAB('Zeit bis 1. Token'),
+      ...thAB('Decode t/s'), ...thAB('Abruf')], r));
+    const chart = (title, f, unit, dec) => $('div', { class: 'panel' }, [$('h3', { text: title }),
+      barChart(lens.map(L => ({ label: kTok(L), bars: [
+        { value: ok(sa[L]) ? f(sa[L]) : null, color: 'var(--c1)' },
+        { value: ok(sb[L]) ? f(sb[L]) : null, color: 'var(--c2)' }] })), { unit, dec }),
+      legend([{ label: 'A', color: 'var(--c1)' }, { label: 'B', color: 'var(--c2)' }])]);
+    app.append($('div', { class: 'grid', style: 'grid-template-columns:repeat(auto-fit,minmax(420px,1fr));margin-top:14px' }, [
+      chart('Prefill (t/s)', r => r.prompt_tps, '', 0), chart('Decode (t/s)', r => r.tps, '', 1)]));
+  }
+
+  /* Coding */
+  const ca = A.e.code, cb = B.e.code;
+  if (ca && cb) {
+    const benches = [...new Set([...Object.keys(ca.summary || {}), ...Object.keys(cb.summary || {})])].sort();
+    const r = benches.map(be => {
+      const a = ca.summary[be], b = cb.summary[be];
+      return $('tr', {}, [$('td', { class: 'l', text: BENCH_LABELS[be] || be }),
+        $('td', { class: 'num sep', text: a ? fmt(a.pass1 * 100, 1) + ' %' : '–' }),
+        tdn(b ? b.pass1 * 100 : null, 1, ' %'), dcell(a?.pass1, b?.pass1, { pp: true }),
+        $('td', { class: 'num sep', text: a ? `${a.passed}/${a.n}` : '–' }),
+        $('td', { class: 'num', text: b ? `${b.passed}/${b.n}` : '–' }), $('td', { class: 'num sub', text: '' }),
+        $('td', { class: 'num sep', text: a?.tps_median != null ? fmt(a.tps_median, 1) : '–' }),
+        tdn(b?.tps_median, 1), dcell(a?.tps_median, b?.tps_median)]);
+    });
+    r.push($('tr', {}, [$('td', { class: 'l', text: 'abgeschnitten (max_tokens)' }),
+      $('td', { class: 'num sep', text: ca.truncated ?? '–' }), $('td', { class: 'num', text: cb.truncated ?? '–' }),
+      dcell(ca.truncated, cb.truncated, { better: 'down' }),
+      $('td', { class: 'l sub sep', colspan: 6, text: `Laufzeit des Coding-Teils: A ${ca.elapsed_s != null ? Math.round(ca.elapsed_s) + ' s' : '–'}, ` +
+        `B ${cb.elapsed_s != null ? Math.round(cb.elapsed_s) + ' s' : '–'}` })]));
+    app.append($('h2', { text: 'Coding' }));
+    app.append(table([$('th', { class: 'l', text: 'Sammlung' }), ...thAB('pass@1'), ...thAB('bestanden'), ...thAB('Decode t/s')], r));
+
+    /* Aufgaben, die nur eine Seite besteht: nur bei gleicher Stichprobe sinnvoll */
+    const same = benches.every(be => ca.summary[be] && cb.summary[be] && ca.summary[be].n === cb.summary[be].n);
+    if (same) {
+      const fa = new Map((ca.failed || []).map(f => [f.id, f.why])), fb = new Map((cb.failed || []).map(f => [f.id, f.why]));
+      const onlyA = [...fb.keys()].filter(k => !fa.has(k)), onlyB = [...fa.keys()].filter(k => !fb.has(k));
+      const lst = (ids, why) => $('pre', { text: ids.length ? ids.map(k => `${k}  ${why.get(k)}`).join('\n') : '(keine)' });
+      app.append($('details', {}, [$('summary', { text: `nur A bestanden: ${onlyA.length} Aufgaben (B scheitert, mit Grund)` }), lst(onlyA, fb)]));
+      app.append($('details', {}, [$('summary', { text: `nur B bestanden: ${onlyB.length} Aufgaben (A scheitert, mit Grund)` }), lst(onlyB, fa)]));
+    } else {
+      app.append($('div', { class: 'sub', text: 'Unterschiedliche Stichproben: keine Gegenueberstellung einzelner Aufgaben.' }));
+    }
+  }
+  if (!(A.e.status === 'ok' && B.e.status === 'ok') && !(la && lb) && !(ca && cb))
+    app.append($('div', { class: 'empty', text: 'Die beiden Messungen haben keinen gemeinsamen Teil (Durchsatz, Langkontext, Coding).' }));
+}
+
 function render() {
+  const btn = document.getElementById('cmpbtn');
+  btn.setAttribute('aria-pressed', String(!!cmp));
+  document.getElementById('runsel').disabled = !!cmp;
+  if (cmp) return renderCompare();
   const run = DATA.runs[runIdx];
   writeHash();
   const app = document.getElementById('app');
   app.replaceChildren();
   const backends = Object.keys(run.results);
   const cfgs = cfgList(run);
+  // Konfigurationen mit Durchsatzmessung (nicht nur dem Langkontext-Teil von stdbench)
+  const scfgs = cfgs.filter(c => backends.some(b => run.results[b][c] && run.results[b][c].status !== 'ctxonly'));
   const promptIds = Object.keys(run.prompts || {});
 
   /* Steckbrief */
@@ -282,7 +640,7 @@ function render() {
   /* Balken: Durchsatz */
   const groups = backends.map(b => ({
     label: beLabel(run, b),
-    bars: cfgs.map((c, i) => {
+    bars: scfgs.map((c, i) => {
       const e = pick(run.results[b][c], scope);
       return { label: cfgLabel(run, c), value: e?.median ?? null, lo: e?.min, hi: e?.max,
         color: COLORS[i % COLORS.length],
@@ -293,13 +651,13 @@ function render() {
   app.append($('div', { class: 'panel' }, [
     barChart(groups, { unit: ' t/s' }),
     $('div', { class: 'sub', text: 'Balken: Median. Strich: Spannweite von kleinstem bis groesstem Einzelwert. ✕ bedeutet, die Konfiguration lief nicht.' }),
-    legend(cfgs.map((c, i) => ({ label: cfgLabel(run, c), color: COLORS[i % COLORS.length] })))
+    legend(scfgs.map((c, i) => ({ label: cfgLabel(run, c), color: COLORS[i % COLORS.length] })))
   ]));
 
   /* Gescheiterte Konfigurationen */
   for (const b of backends) for (const c of cfgs) {
     const e = run.results[b][c];
-    if (e && e.status !== 'ok')
+    if (e && e.status === 'failed')
       app.append($('div', { class: 'note' }, [
         $('strong', { text: `${beLabel(run, b)} · ${cfgLabel(run, c)} lief nicht: ` }),
         $('code', { text: e.error || 'unbekannt' })]));
@@ -308,7 +666,7 @@ function render() {
   /* Akzeptanz */
   const accGroups = backends.map(b => ({
     label: beLabel(run, b),
-    bars: cfgs.filter(c => c !== 'baseline').map((c, i) => {
+    bars: scfgs.filter(c => c !== 'baseline').map((c, i) => {
       const e = pick(run.results[b][c], scope);
       return { label: cfgLabel(run, c), value: e?.acceptance ?? null,
         color: COLORS[(i + 1) % COLORS.length],
@@ -325,7 +683,7 @@ function render() {
 
   /* Streuung */
   const series = [];
-  for (const b of backends) for (const [i, c] of cfgs.entries()) {
+  for (const b of backends) for (const [i, c] of scfgs.entries()) {
     const e = pick(run.results[b][c], scope);
     if (e) series.push({ label: cfgLabel(run, c).replace('MTP ', ''), group: beLabel(run, b),
       values: e.values, median: e.median, color: COLORS[i % COLORS.length] });
@@ -336,6 +694,28 @@ function render() {
       scatterChart(series),
       $('div', { class: 'sub', text: 'Jeder Punkt eine Messung, waagerechter Strich der Median. Ueberlappen zwei Wolken nicht, ist der Unterschied belastbar.' })
     ]));
+  }
+
+  /* Langer Kontext */
+  const lcs = [];
+  for (const b of backends) for (const c of cfgs) {
+    const e = run.results[b][c];
+    if (e?.longctx) lcs.push([b, c, e.longctx]);
+  }
+  if (lcs.length) {
+    app.append($('h2', { text: 'Langer Kontext' }));
+    for (const [b, c, lc] of lcs) app.append(longctxPanel(run, b, c, lc));
+  }
+
+  /* Coding */
+  const cds = [];
+  for (const b of backends) for (const c of cfgs) {
+    const e = run.results[b][c];
+    if (e?.code && Object.keys(e.code.summary || {}).length) cds.push([b, c, e.code]);
+  }
+  if (cds.length) {
+    app.append($('h2', { text: 'Coding' }));
+    app.append(codePanel(run, cds));
   }
 
   /* Tabelle */
@@ -353,7 +733,8 @@ function render() {
       if (!raw) continue;
       if (raw.status !== 'ok') {
         tbody.append($('tr', {}, [$('td', { class: 'l', text: cfgLabel(run, c) }),
-          $('td', { class: 'l fail', colspan: 8, text: 'nicht gelaufen' })]));
+          raw.status === 'ctxonly' ? $('td', { class: 'l sub', colspan: 8, text: 'nur Zusatztests (Langkontext/Coding), siehe oben' })
+            : $('td', { class: 'l fail', colspan: 8, text: 'nicht gelaufen' })]));
         continue;
       }
       const e = pick(raw, scope);
@@ -412,6 +793,7 @@ function boot(data) {
   }
   sel.value = String(runIdx);
   sel.onchange = () => { runIdx = +sel.value; scope = 'overall'; render(); };
+  document.getElementById('cmpbtn').onclick = () => { cmp = cmp ? null : defaultCmp(); render(); };
   if (!data.runs.length) { document.getElementById('app').replaceChildren($('div', { class: 'empty', text: 'Keine Messlaeufe in runs/ gefunden. tools/collect.py ausfuehren.' })); return; }
   render();
 }
