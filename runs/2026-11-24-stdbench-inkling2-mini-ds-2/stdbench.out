@@ -1,0 +1,258 @@
+### stdbench 2026-11-24 23:22 model=inkling2-mini-ds cfg=stdbench budget=ohne
+speed code 1: 81.56 t/s, prefill 596 t/s
+speed code 2: 81.90 t/s, prefill 604 t/s
+speed code 3: 81.69 t/s, prefill 625 t/s
+speed prosa 1: 52.43 t/s, prefill 628 t/s
+speed prosa 2: 52.41 t/s, prefill 627 t/s
+speed prosa 3: 52.38 t/s, prefill 626 t/s
+speed reasoning 1: 122.65 t/s, prefill 867 t/s
+speed reasoning 2: 122.62 t/s, prefill 866 t/s
+speed reasoning 3: 121.16 t/s, prefill 866 t/s
+speed Median 81.69 t/s
+Kalibrierung (Zeichen je Token):
+  essay: 3.93 Zeichen/Token
+scaling 4096: 4343 Tok, Prefill 2015 t/s, TTFT 2.2 s, Decode 47.7 t/s, Akzeptanz 22 %
+niah_single_2@50 4096: 1.00 (4446 Tok, 5.2 s)
+scaling 16384: 17293 Tok, Prefill 1283 t/s, TTFT 13.5 s, Decode 31.4 t/s, Akzeptanz 26 %
+niah_single_2@50 16384: 1.00 (17626 Tok, 19.3 s)
+scaling 32768: 34850 Tok, Prefill 807 t/s, TTFT 43.2 s, Decode 19.1 t/s, Akzeptanz 22 %
+niah_single_2@50 32768: 1.00 (32467 Tok, 44.0 s)
+scaling 65536: 64675 Tok, Prefill 490 t/s, TTFT 132.0 s, Decode 11.5 t/s, Akzeptanz 19 %
+niah_single_2@50 65536: 1.00 (69434 Tok, 165.2 s)
+scaling 131072: 140251 Tok, Prefill 137 t/s, TTFT 1027.1 s, Decode 6.0 t/s, Akzeptanz 20 %
+niah_single_2@50 131072: 1.00 (137808 Tok, 988.2 s)
+niah_multikey_1 4096: 1.00 (4230 Tok, 5.4 s)
+niah_multivalue 4096: 1.00 (4844 Tok, 10.4 s)
+niah_multikey_1 16384: 1.00 (16198 Tok, 17.2 s)
+niah_multivalue 16384: 1.00 (17119 Tok, 25.2 s)
+niah_multikey_1 32768: 1.00 (34239 Tok, 52.8 s)
+niah_multivalue 32768: 1.00 (32490 Tok, 55.4 s)
+niah_multikey_1 65536: 1.00 (69199 Tok, 165.4 s)
+niah_multivalue 65536: 1.00 (69367 Tok, 219.8 s)
+niah_multikey_1 131072: 1.00 (140215 Tok, 1083.0 s)
+niah_multivalue 131072: 1.00 (134093 Tok, 1077.2 s)
+niah_multiquery 4096: 1.00 (4338 Tok, 5.1 s)
+niah_single_2@10 4096: 1.00 (4136 Tok, 5.8 s)
+niah_single_2@90 4096: 1.00 (4348 Tok, 6.0 s)
+  noise: 3.75 Zeichen/Token
+vt 4096: 1.00 (4124 Tok, 8.3 s)
+niah_multiquery 16384: 1.00 (16409 Tok, 21.6 s)
+niah_single_2@10 16384: 1.00 (18257 Tok, 21.6 s)
+niah_single_2@90 16384: 1.00 (18349 Tok, 18.5 s)
+vt 16384: 1.00 (16412 Tok, 28.7 s)
+niah_multiquery 32768: 1.00 (34558 Tok, 52.6 s)
+niah_single_2@10 32768: 1.00 (35048 Tok, 49.4 s)
+niah_single_2@90 32768: 1.00 (34905 Tok, 49.0 s)
+vt 32768: 1.00 (32802 Tok, 57.0 s)
+niah_multiquery 65536: 1.00 (69539 Tok, 174.7 s)
+niah_single_2@10 65536: 1.00 (69382 Tok, 168.0 s)
+niah_single_2@90 65536: 1.00 (70773 Tok, 177.8 s)
+vt 65536: 1.00 (65564 Tok, 159.4 s)
+niah_multiquery 131072: 1.00 (140208 Tok, 1058.5 s)
+niah_single_2@10 131072: 1.00 (142463 Tok, 1031.5 s)
+niah_single_2@90 131072: 0.00 (130343 Tok, 991.1 s) [nur im Reasoning]
+vt 131072: 1.00 (131084 Tok, 714.4 s)
+### Langkontext fertig nach 10035 s; Abruf-Score 97.1 % ueber 35 Aufgaben, 0 ausgelassen
+HumanEval/61: bestanden [1107 Tok, 12.7 s]
+Mbpp/796: bestanden [198 Tok, 2.0 s]
+HumanEval/104: bestanden [797 Tok, 8.5 s]
+Mbpp/271: bestanden [329 Tok, 3.0 s]
+HumanEval/105: bestanden [1958 Tok, 23.6 s]
+Mbpp/468: nicht bestanden (SyntaxError: unterminated string literal (detected at line 1)) [32768 Tok, 418.7 s]
+HumanEval/42: bestanden [609 Tok, 4.6 s]
+Mbpp/290: bestanden [549 Tok, 5.3 s]
+HumanEval/145: nicht bestanden (SyntaxError: invalid syntax) [32768 Tok, 382.5 s]
+Mbpp/139: bestanden [337 Tok, 3.4 s]
+HumanEval/130: bestanden [3699 Tok, 44.9 s]
+Mbpp/770: bestanden [367 Tok, 3.6 s]
+HumanEval/88: bestanden [728 Tok, 7.3 s]
+Mbpp/17: bestanden [138 Tok, 1.0 s]
+HumanEval/11: nicht bestanden (AssertionError) [2781 Tok, 38.8 s]
+Mbpp/602: bestanden [1632 Tok, 21.6 s]
+HumanEval/137: nicht bestanden (SyntaxError: unterminated string literal (detected at line 25)) [32768 Tok, 367.9 s]
+Mbpp/726: bestanden [227 Tok, 2.3 s]
+HumanEval/66: bestanden [807 Tok, 7.8 s]
+Mbpp/640: bestanden [4653 Tok, 61.1 s]
+HumanEval/30: bestanden [710 Tok, 5.7 s]
+Mbpp/118: bestanden [476 Tok, 4.4 s]
+HumanEval/124: bestanden [2143 Tok, 25.1 s]
+Mbpp/101: bestanden [325 Tok, 2.9 s]
+HumanEval/154: bestanden [2000 Tok, 24.4 s]
+Mbpp/478: bestanden [418 Tok, 4.1 s]
+HumanEval/18: bestanden [1329 Tok, 15.1 s]
+Mbpp/266: bestanden [232 Tok, 2.0 s]
+HumanEval/127: bestanden [996 Tok, 10.4 s]
+Mbpp/294: bestanden [339 Tok, 3.8 s]
+HumanEval/121: bestanden [803 Tok, 7.4 s]
+Mbpp/71: bestanden [965 Tok, 10.0 s]
+HumanEval/0: bestanden [819 Tok, 9.1 s]
+Mbpp/89: bestanden [399 Tok, 4.2 s]
+HumanEval/17: bestanden [1562 Tok, 17.3 s]
+Mbpp/777: bestanden [2260 Tok, 26.8 s]
+HumanEval/52: bestanden [482 Tok, 4.0 s]
+Mbpp/586: bestanden [321 Tok, 3.1 s]
+HumanEval/123: bestanden [1391 Tok, 17.4 s]
+Mbpp/142: bestanden [419 Tok, 4.1 s]
+HumanEval/38: bestanden [1550 Tok, 15.0 s]
+Mbpp/4: bestanden [1147 Tok, 14.0 s]
+HumanEval/72: bestanden [570 Tok, 6.2 s]
+Mbpp/388: bestanden [365 Tok, 3.7 s]
+HumanEval/132: nicht bestanden (SyntaxError: unterminated string literal (detected at line 15)) [32768 Tok, 407.1 s]
+Mbpp/801: bestanden [297 Tok, 2.7 s]
+HumanEval/95: bestanden [32768 Tok, 410.6 s]
+Mbpp/286: nicht bestanden (SyntaxError: unterminated string literal (detected at line 8)) [32768 Tok, 638.0 s]
+HumanEval/2: bestanden [2284 Tok, 31.7 s]
+Mbpp/253: bestanden [884 Tok, 11.5 s]
+HumanEval/19: bestanden [730 Tok, 6.3 s]
+Mbpp/599: bestanden [410 Tok, 3.9 s]
+HumanEval/76: bestanden [32768 Tok, 429.0 s]
+Mbpp/555: bestanden [337 Tok, 2.8 s]
+HumanEval/109: bestanden [1474 Tok, 19.0 s]
+Mbpp/460: bestanden [140 Tok, 1.3 s]
+HumanEval/67: bestanden [1060 Tok, 12.4 s]
+Mbpp/287: bestanden [468 Tok, 4.3 s]
+HumanEval/159: bestanden [687 Tok, 7.1 s]
+Mbpp/244: bestanden [1029 Tok, 11.1 s]
+HumanEval/158: bestanden [1402 Tok, 15.9 s]
+Mbpp/422: bestanden [533 Tok, 4.8 s]
+HumanEval/144: bestanden [780 Tok, 8.6 s]
+Mbpp/733: bestanden [436 Tok, 4.1 s]
+HumanEval/112: bestanden [680 Tok, 6.7 s]
+Mbpp/759: bestanden [2337 Tok, 33.5 s]
+HumanEval/3: bestanden [627 Tok, 6.9 s]
+Mbpp/453: bestanden [856 Tok, 9.2 s]
+HumanEval/102: bestanden [1704 Tok, 21.1 s]
+Mbpp/279: bestanden [940 Tok, 10.2 s]
+HumanEval/54: bestanden [1291 Tok, 12.7 s]
+Mbpp/282: bestanden [367 Tok, 4.8 s]
+HumanEval/32: bestanden [32768 Tok, 467.5 s]
+Mbpp/556: bestanden [700 Tok, 7.3 s]
+HumanEval/75: bestanden [1478 Tok, 19.6 s]
+Mbpp/105: bestanden [456 Tok, 5.4 s]
+HumanEval/14: bestanden [331 Tok, 2.8 s]
+Mbpp/400: bestanden [504 Tok, 5.6 s]
+HumanEval/128: bestanden [1178 Tok, 12.1 s]
+Mbpp/226: bestanden [278 Tok, 2.8 s]
+HumanEval/53: bestanden [416 Tok, 3.7 s]
+Mbpp/758: bestanden [402 Tok, 4.8 s]
+HumanEval/43: bestanden [1514 Tok, 18.2 s]
+Mbpp/284: bestanden [386 Tok, 3.7 s]
+HumanEval/63: bestanden [3387 Tok, 40.2 s]
+Mbpp/563: bestanden [303 Tok, 3.5 s]
+HumanEval/99: bestanden [1278 Tok, 14.8 s]
+Mbpp/427: bestanden [248 Tok, 1.5 s]
+HumanEval/49: bestanden [1038 Tok, 11.5 s]
+Mbpp/627: bestanden [373 Tok, 3.5 s]
+HumanEval/65: bestanden [5450 Tok, 73.1 s]
+Mbpp/87: bestanden [838 Tok, 8.5 s]
+HumanEval/118: bestanden [1464 Tok, 16.8 s]
+Mbpp/85: bestanden [255 Tok, 2.1 s]
+HumanEval/115: bestanden [3257 Tok, 48.3 s]
+Mbpp/557: bestanden [393 Tok, 3.9 s]
+HumanEval/64: bestanden [5012 Tok, 54.6 s]
+Mbpp/91: bestanden [309 Tok, 2.1 s]
+HumanEval/16: bestanden [425 Tok, 3.6 s]
+Mbpp/301: bestanden [1166 Tok, 12.6 s]
+HumanEval/83: nicht bestanden (Usage: python script.py <positive integer n>) [1848 Tok, 19.7 s]
+Mbpp/624: bestanden [160 Tok, 1.2 s]
+HumanEval/69: bestanden [967 Tok, 9.9 s]
+Mbpp/632: bestanden [312 Tok, 2.0 s]
+HumanEval/131: bestanden [571 Tok, 5.4 s]
+Mbpp/438: nicht bestanden (SyntaxError: unterminated string literal (detected at line 1)) [32768 Tok, 392.7 s]
+HumanEval/25: bestanden [1623 Tok, 19.9 s]
+Mbpp/259: bestanden [789 Tok, 6.6 s]
+HumanEval/78: bestanden [671 Tok, 6.6 s]
+Mbpp/306: bestanden [4184 Tok, 59.3 s]
+HumanEval/110: bestanden [2577 Tok, 35.3 s]
+Mbpp/7: bestanden [415 Tok, 4.7 s]
+HumanEval/13: bestanden [658 Tok, 6.6 s]
+Mbpp/413: bestanden [193 Tok, 1.4 s]
+HumanEval/91: bestanden [2035 Tok, 26.1 s]
+Mbpp/751: bestanden [963 Tok, 10.5 s]
+HumanEval/134: nicht bestanden (SyntaxError: unterminated string literal (detected at line 15)) [32768 Tok, 448.8 s]
+Mbpp/585: bestanden [286 Tok, 3.2 s]
+HumanEval/140: bestanden [910 Tok, 9.8 s]
+Mbpp/633: bestanden [689 Tok, 7.2 s]
+HumanEval/36: bestanden [1521 Tok, 16.9 s]
+Mbpp/451: bestanden [184 Tok, 1.6 s]
+HumanEval/60: bestanden [566 Tok, 5.7 s]
+Mbpp/300: bestanden [369 Tok, 3.8 s]
+HumanEval/92: bestanden [1143 Tok, 13.6 s]
+Mbpp/79: bestanden [195 Tok, 1.6 s]
+HumanEval/27: bestanden [639 Tok, 5.0 s]
+Mbpp/454: nicht bestanden (SyntaxError: unterminated string literal (detected at line 1)) [32768 Tok, 374.1 s]
+HumanEval/120: bestanden [856 Tok, 9.6 s]
+Mbpp/392: bestanden [3292 Tok, 29.2 s]
+HumanEval/74: bestanden [1070 Tok, 10.7 s]
+Mbpp/788: bestanden [234 Tok, 2.3 s]
+HumanEval/51: nicht bestanden (ValueError: line 6 of the docstring for __main__.remove_vowels has inconsistent leading whitespace: 'ghijklm")') [722 Tok, 7.9 s]
+Mbpp/610: bestanden [863 Tok, 9.0 s]
+HumanEval/136: bestanden [664 Tok, 6.5 s]
+Mbpp/786: bestanden [331 Tok, 3.7 s]
+HumanEval/4: bestanden [611 Tok, 5.0 s]
+Mbpp/127: bestanden [128 Tok, 1.2 s]
+HumanEval/96: bestanden [968 Tok, 8.7 s]
+Mbpp/583: bestanden [301 Tok, 3.2 s]
+HumanEval/150: bestanden [943 Tok, 10.6 s]
+Mbpp/84: bestanden [2760 Tok, 26.7 s]
+HumanEval/41: bestanden [2051 Tok, 30.9 s]
+Mbpp/421: bestanden [221 Tok, 2.3 s]
+HumanEval/162: bestanden [2259 Tok, 27.3 s]
+Mbpp/96: bestanden [440 Tok, 3.7 s]
+HumanEval/133: bestanden [889 Tok, 8.0 s]
+Mbpp/129: bestanden [899 Tok, 9.2 s]
+HumanEval/101: bestanden [384 Tok, 3.1 s]
+Mbpp/161: bestanden [196 Tok, 1.6 s]
+HumanEval/94: bestanden [2600 Tok, 39.7 s]
+Mbpp/554: bestanden [135 Tok, 1.0 s]
+HumanEval/147: bestanden [3457 Tok, 45.4 s]
+Mbpp/68: bestanden [397 Tok, 3.3 s]
+HumanEval/89: bestanden [1638 Tok, 17.7 s]
+Mbpp/562: bestanden [259 Tok, 2.6 s]
+HumanEval/31: bestanden [1436 Tok, 14.3 s]
+Mbpp/251: bestanden [179 Tok, 1.5 s]
+HumanEval/116: nicht bestanden (SyntaxError: invalid syntax) [32768 Tok, 430.8 s]
+Mbpp/116: bestanden [582 Tok, 6.9 s]
+HumanEval/21: bestanden [822 Tok, 9.1 s]
+Mbpp/753: bestanden [289 Tok, 3.8 s]
+HumanEval/122: bestanden [760 Tok, 8.3 s]
+Mbpp/637: bestanden [265 Tok, 2.9 s]
+HumanEval/9: bestanden [613 Tok, 5.5 s]
+Mbpp/99: bestanden [583 Tok, 5.7 s]
+HumanEval/82: bestanden [567 Tok, 5.7 s]
+Mbpp/739: bestanden [2102 Tok, 23.8 s]
+HumanEval/34: bestanden [501 Tok, 3.8 s]
+Mbpp/433: bestanden [374 Tok, 3.8 s]
+HumanEval/85: bestanden [726 Tok, 7.3 s]
+Mbpp/457: bestanden [313 Tok, 3.4 s]
+HumanEval/146: bestanden [3298 Tok, 40.7 s]
+Mbpp/229: nicht bestanden (SyntaxError: unterminated string literal (detected at line 1)) [32768 Tok, 404.7 s]
+HumanEval/125: bestanden [1594 Tok, 17.0 s]
+Mbpp/721: bestanden [2093 Tok, 24.3 s]
+HumanEval/47: bestanden [3346 Tok, 48.9 s]
+Mbpp/74: bestanden [715 Tok, 6.9 s]
+HumanEval/20: bestanden [1471 Tok, 16.6 s]
+Mbpp/124: bestanden [1757 Tok, 20.2 s]
+HumanEval/141: bestanden [1239 Tok, 13.9 s]
+Mbpp/574: bestanden [10272 Tok, 146.3 s]
+HumanEval/81: bestanden [2014 Tok, 18.9 s]
+Mbpp/443: bestanden [705 Tok, 8.2 s]
+HumanEval/117: bestanden [1354 Tok, 16.4 s]
+Mbpp/425: bestanden [263 Tok, 2.6 s]
+HumanEval/157: bestanden [3083 Tok, 42.6 s]
+Mbpp/293: bestanden [415 Tok, 4.3 s]
+HumanEval/142: bestanden [1133 Tok, 13.4 s]
+Mbpp/165: bestanden [840 Tok, 7.9 s]
+HumanEval/126: bestanden [1600 Tok, 17.3 s]
+Mbpp/128: bestanden [303 Tok, 3.0 s]
+HumanEval/100: bestanden [1263 Tok, 12.9 s]
+Mbpp/582: bestanden [199 Tok, 2.1 s]
+HumanEval/113: bestanden [2055 Tok, 24.4 s]
+Mbpp/270: bestanden [631 Tok, 5.9 s]
+HumanEval/111: bestanden [832 Tok, 8.7 s]
+Mbpp/16: bestanden [2024 Tok, 26.1 s]
+HumanEval/98: bestanden [705 Tok, 5.9 s]
+Mbpp/115: bestanden [1150 Tok, 14.4 s]
+code humaneval: 92/100 bestanden = 92.0 % (95 %-Intervall 85-96 %)
+code mbpp: 95/100 bestanden = 95.0 % (95 %-Intervall 89-98 %)
+### stdbench fertig nach 18037 s

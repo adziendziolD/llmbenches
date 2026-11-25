@@ -1,0 +1,567 @@
+{
+ "version": 1,
+ "model": "inkling2-mini-ds",
+ "cfg": "stdbench",
+ "benches": [
+  "humaneval",
+  "mbpp"
+ ],
+ "seed": 42,
+ "code_tokens": 65536,
+ "no_think": false,
+ "sandbox": "bwrap",
+ "elapsed_s": 7714.1,
+ "summary": {
+  "humaneval": {
+   "passed": 22,
+   "n": 26,
+   "pass1": 0.846,
+   "ci95": [
+    0.665,
+    0.939
+   ],
+   "of": 164,
+   "tps_median": 88.6,
+   "acceptance": null,
+   "mean_len": null
+  },
+  "mbpp": {
+   "passed": 24,
+   "n": 26,
+   "pass1": 0.923,
+   "ci95": [
+    0.759,
+    0.979
+   ],
+   "of": 427,
+   "tps_median": 99.32,
+   "acceptance": null,
+   "mean_len": null
+  }
+ },
+ "rows": [
+  {
+   "bench": "humaneval",
+   "id": "HumanEval/61",
+   "passed": true,
+   "why": "",
+   "pred_n": 1107,
+   "wall_s": 71.4,
+   "tps": 15.5,
+   "truncated": false
+  },
+  {
+   "bench": "mbpp",
+   "id": "Mbpp/796",
+   "passed": true,
+   "why": "",
+   "pred_n": 198,
+   "wall_s": 2.1,
+   "tps": 94.29,
+   "truncated": false
+  },
+  {
+   "bench": "humaneval",
+   "id": "HumanEval/104",
+   "passed": true,
+   "why": "",
+   "pred_n": 797,
+   "wall_s": 8.5,
+   "tps": 93.76,
+   "truncated": false
+  },
+  {
+   "bench": "mbpp",
+   "id": "Mbpp/271",
+   "passed": true,
+   "why": "",
+   "pred_n": 329,
+   "wall_s": 3.0,
+   "tps": 109.67,
+   "truncated": false
+  },
+  {
+   "bench": "humaneval",
+   "id": "HumanEval/105",
+   "passed": true,
+   "why": "",
+   "pred_n": 1958,
+   "wall_s": 23.6,
+   "tps": 82.97,
+   "truncated": false
+  },
+  {
+   "bench": "mbpp",
+   "id": "Mbpp/468",
+   "passed": false,
+   "why": "SyntaxError: unterminated string literal (detected at line 1)",
+   "pred_n": 65536,
+   "wall_s": 1193.2,
+   "tps": 54.92,
+   "truncated": true
+  },
+  {
+   "bench": "humaneval",
+   "id": "HumanEval/42",
+   "passed": true,
+   "why": "",
+   "pred_n": 609,
+   "wall_s": 4.6,
+   "tps": 132.39,
+   "truncated": false
+  },
+  {
+   "bench": "mbpp",
+   "id": "Mbpp/290",
+   "passed": true,
+   "why": "",
+   "pred_n": 549,
+   "wall_s": 5.2,
+   "tps": 105.58,
+   "truncated": false
+  },
+  {
+   "bench": "humaneval",
+   "id": "HumanEval/145",
+   "passed": false,
+   "why": "SyntaxError: invalid syntax",
+   "pred_n": 65536,
+   "wall_s": 1091.4,
+   "tps": 60.05,
+   "truncated": true
+  },
+  {
+   "bench": "mbpp",
+   "id": "Mbpp/139",
+   "passed": true,
+   "why": "",
+   "pred_n": 337,
+   "wall_s": 3.4,
+   "tps": 99.12,
+   "truncated": false
+  },
+  {
+   "bench": "humaneval",
+   "id": "HumanEval/130",
+   "passed": true,
+   "why": "",
+   "pred_n": 3699,
+   "wall_s": 45.4,
+   "tps": 81.48,
+   "truncated": false
+  },
+  {
+   "bench": "mbpp",
+   "id": "Mbpp/770",
+   "passed": true,
+   "why": "",
+   "pred_n": 367,
+   "wall_s": 3.6,
+   "tps": 101.94,
+   "truncated": false
+  },
+  {
+   "bench": "humaneval",
+   "id": "HumanEval/88",
+   "passed": true,
+   "why": "",
+   "pred_n": 728,
+   "wall_s": 7.3,
+   "tps": 99.73,
+   "truncated": false
+  },
+  {
+   "bench": "mbpp",
+   "id": "Mbpp/17",
+   "passed": true,
+   "why": "",
+   "pred_n": 138,
+   "wall_s": 1.0,
+   "tps": 138.0,
+   "truncated": false
+  },
+  {
+   "bench": "humaneval",
+   "id": "HumanEval/11",
+   "passed": false,
+   "why": "AssertionError",
+   "pred_n": 2781,
+   "wall_s": 38.9,
+   "tps": 71.49,
+   "truncated": false
+  },
+  {
+   "bench": "mbpp",
+   "id": "Mbpp/602",
+   "passed": true,
+   "why": "",
+   "pred_n": 1632,
+   "wall_s": 21.6,
+   "tps": 75.56,
+   "truncated": false
+  },
+  {
+   "bench": "humaneval",
+   "id": "HumanEval/137",
+   "passed": false,
+   "why": "SyntaxError: unterminated string literal (detected at line 25)",
+   "pred_n": 65536,
+   "wall_s": 1071.2,
+   "tps": 61.18,
+   "truncated": true
+  },
+  {
+   "bench": "mbpp",
+   "id": "Mbpp/726",
+   "passed": true,
+   "why": "",
+   "pred_n": 227,
+   "wall_s": 2.3,
+   "tps": 98.7,
+   "truncated": false
+  },
+  {
+   "bench": "humaneval",
+   "id": "HumanEval/66",
+   "passed": true,
+   "why": "",
+   "pred_n": 807,
+   "wall_s": 7.8,
+   "tps": 103.46,
+   "truncated": false
+  },
+  {
+   "bench": "mbpp",
+   "id": "Mbpp/640",
+   "passed": true,
+   "why": "",
+   "pred_n": 4653,
+   "wall_s": 61.4,
+   "tps": 75.78,
+   "truncated": false
+  },
+  {
+   "bench": "humaneval",
+   "id": "HumanEval/30",
+   "passed": true,
+   "why": "",
+   "pred_n": 710,
+   "wall_s": 5.7,
+   "tps": 124.56,
+   "truncated": false
+  },
+  {
+   "bench": "mbpp",
+   "id": "Mbpp/118",
+   "passed": true,
+   "why": "",
+   "pred_n": 476,
+   "wall_s": 4.4,
+   "tps": 108.18,
+   "truncated": false
+  },
+  {
+   "bench": "humaneval",
+   "id": "HumanEval/124",
+   "passed": true,
+   "why": "",
+   "pred_n": 2143,
+   "wall_s": 24.3,
+   "tps": 88.19,
+   "truncated": false
+  },
+  {
+   "bench": "mbpp",
+   "id": "Mbpp/101",
+   "passed": true,
+   "why": "",
+   "pred_n": 325,
+   "wall_s": 2.9,
+   "tps": 112.07,
+   "truncated": false
+  },
+  {
+   "bench": "humaneval",
+   "id": "HumanEval/154",
+   "passed": true,
+   "why": "",
+   "pred_n": 2000,
+   "wall_s": 24.4,
+   "tps": 81.97,
+   "truncated": false
+  },
+  {
+   "bench": "mbpp",
+   "id": "Mbpp/478",
+   "passed": true,
+   "why": "",
+   "pred_n": 418,
+   "wall_s": 4.2,
+   "tps": 99.52,
+   "truncated": false
+  },
+  {
+   "bench": "humaneval",
+   "id": "HumanEval/18",
+   "passed": true,
+   "why": "",
+   "pred_n": 1329,
+   "wall_s": 15.1,
+   "tps": 88.01,
+   "truncated": false
+  },
+  {
+   "bench": "mbpp",
+   "id": "Mbpp/266",
+   "passed": true,
+   "why": "",
+   "pred_n": 232,
+   "wall_s": 2.0,
+   "tps": 116.0,
+   "truncated": false
+  },
+  {
+   "bench": "humaneval",
+   "id": "HumanEval/127",
+   "passed": true,
+   "why": "",
+   "pred_n": 996,
+   "wall_s": 10.8,
+   "tps": 92.22,
+   "truncated": false
+  },
+  {
+   "bench": "mbpp",
+   "id": "Mbpp/294",
+   "passed": true,
+   "why": "",
+   "pred_n": 339,
+   "wall_s": 3.9,
+   "tps": 86.92,
+   "truncated": false
+  },
+  {
+   "bench": "humaneval",
+   "id": "HumanEval/121",
+   "passed": true,
+   "why": "",
+   "pred_n": 803,
+   "wall_s": 7.6,
+   "tps": 105.66,
+   "truncated": false
+  },
+  {
+   "bench": "mbpp",
+   "id": "Mbpp/71",
+   "passed": true,
+   "why": "",
+   "pred_n": 965,
+   "wall_s": 10.1,
+   "tps": 95.54,
+   "truncated": false
+  },
+  {
+   "bench": "humaneval",
+   "id": "HumanEval/0",
+   "passed": true,
+   "why": "",
+   "pred_n": 819,
+   "wall_s": 9.2,
+   "tps": 89.02,
+   "truncated": false
+  },
+  {
+   "bench": "mbpp",
+   "id": "Mbpp/89",
+   "passed": true,
+   "why": "",
+   "pred_n": 399,
+   "wall_s": 4.3,
+   "tps": 92.79,
+   "truncated": false
+  },
+  {
+   "bench": "humaneval",
+   "id": "HumanEval/17",
+   "passed": true,
+   "why": "",
+   "pred_n": 1562,
+   "wall_s": 17.4,
+   "tps": 89.77,
+   "truncated": false
+  },
+  {
+   "bench": "mbpp",
+   "id": "Mbpp/777",
+   "passed": true,
+   "why": "",
+   "pred_n": 2260,
+   "wall_s": 26.8,
+   "tps": 84.33,
+   "truncated": false
+  },
+  {
+   "bench": "humaneval",
+   "id": "HumanEval/52",
+   "passed": true,
+   "why": "",
+   "pred_n": 482,
+   "wall_s": 4.0,
+   "tps": 120.5,
+   "truncated": false
+  },
+  {
+   "bench": "mbpp",
+   "id": "Mbpp/586",
+   "passed": true,
+   "why": "",
+   "pred_n": 321,
+   "wall_s": 3.1,
+   "tps": 103.55,
+   "truncated": false
+  },
+  {
+   "bench": "humaneval",
+   "id": "HumanEval/123",
+   "passed": true,
+   "why": "",
+   "pred_n": 1391,
+   "wall_s": 17.5,
+   "tps": 79.49,
+   "truncated": false
+  },
+  {
+   "bench": "mbpp",
+   "id": "Mbpp/142",
+   "passed": true,
+   "why": "",
+   "pred_n": 419,
+   "wall_s": 4.1,
+   "tps": 102.2,
+   "truncated": false
+  },
+  {
+   "bench": "humaneval",
+   "id": "HumanEval/38",
+   "passed": true,
+   "why": "",
+   "pred_n": 1550,
+   "wall_s": 15.0,
+   "tps": 103.33,
+   "truncated": false
+  },
+  {
+   "bench": "mbpp",
+   "id": "Mbpp/4",
+   "passed": true,
+   "why": "",
+   "pred_n": 1147,
+   "wall_s": 13.5,
+   "tps": 84.96,
+   "truncated": false
+  },
+  {
+   "bench": "humaneval",
+   "id": "HumanEval/72",
+   "passed": true,
+   "why": "",
+   "pred_n": 570,
+   "wall_s": 6.2,
+   "tps": 91.94,
+   "truncated": false
+  },
+  {
+   "bench": "mbpp",
+   "id": "Mbpp/388",
+   "passed": true,
+   "why": "",
+   "pred_n": 365,
+   "wall_s": 3.6,
+   "tps": 101.39,
+   "truncated": false
+  },
+  {
+   "bench": "humaneval",
+   "id": "HumanEval/132",
+   "passed": false,
+   "why": "SyntaxError: unterminated string literal (detected at line 15)",
+   "pred_n": 65536,
+   "wall_s": 1177.8,
+   "tps": 55.64,
+   "truncated": true
+  },
+  {
+   "bench": "mbpp",
+   "id": "Mbpp/801",
+   "passed": true,
+   "why": "",
+   "pred_n": 297,
+   "wall_s": 2.7,
+   "tps": 110.0,
+   "truncated": false
+  },
+  {
+   "bench": "humaneval",
+   "id": "HumanEval/95",
+   "passed": true,
+   "why": "",
+   "pred_n": 65536,
+   "wall_s": 1215.1,
+   "tps": 53.93,
+   "truncated": true
+  },
+  {
+   "bench": "mbpp",
+   "id": "Mbpp/286",
+   "passed": false,
+   "why": "SyntaxError: unterminated string literal (detected at line 8)",
+   "pred_n": 65536,
+   "wall_s": 1358.2,
+   "tps": 48.25,
+   "truncated": true
+  },
+  {
+   "bench": "humaneval",
+   "id": "HumanEval/2",
+   "passed": true,
+   "why": "",
+   "pred_n": 2284,
+   "wall_s": 31.6,
+   "tps": 72.28,
+   "truncated": false
+  },
+  {
+   "bench": "mbpp",
+   "id": "Mbpp/253",
+   "passed": true,
+   "why": "",
+   "pred_n": 884,
+   "wall_s": 11.5,
+   "tps": 76.87,
+   "truncated": false
+  },
+  {
+   "bench": "humaneval",
+   "id": "HumanEval/19",
+   "passed": true,
+   "why": "",
+   "pred_n": 730,
+   "wall_s": 6.3,
+   "tps": 115.87,
+   "truncated": false
+  },
+  {
+   "bench": "mbpp",
+   "id": "Mbpp/599",
+   "passed": true,
+   "why": "",
+   "pred_n": 410,
+   "wall_s": 3.9,
+   "tps": 105.13,
+   "truncated": false
+  }
+ ],
+ "note": "Lauf nach 47 von 591 Aufgaben abgebrochen, aus stdbench.stdbench.log rekonstruiert (ohne Drafter-Zahlen, tps = Tok/Wandzeit)",
+ "complete": false,
+ "planned": 591
+}

@@ -1,0 +1,10 @@
+server:
+  host: 127.0.0.1
+  port: 8951
+models:
+  inkling2-mini:
+    model: /home/alex/llmstore/radiance/inkling2-mini.rad
+    tp: 1
+    max-num-seqs: 8
+    max-model-len: 262144
+    kv-cache-dtype: i8

@@ -1,0 +1,256 @@
+### stdbench 2026-11-25 07:47 model=qwen3.8-flash-next cfg=stdbench budget=ohne
+speed code 1: 92.03 t/s, prefill 1052 t/s
+speed code 2: 153.43 t/s, prefill 1538 t/s
+speed code 3: 150.77 t/s, prefill 1533 t/s
+speed prosa 1: 154.83 t/s, prefill 1290 t/s
+speed prosa 2: 155.67 t/s, prefill 1620 t/s
+speed prosa 3: 161.79 t/s, prefill 1610 t/s
+speed reasoning 1: 190.94 t/s, prefill 1556 t/s
+speed reasoning 2: 194.01 t/s, prefill 2012 t/s
+speed reasoning 3: 194.30 t/s, prefill 1552 t/s
+speed Median 155.67 t/s
+Kalibrierung (Zeichen je Token):
+scaling 4096: 4255 Tok, Prefill 5440 t/s, TTFT 0.8 s, Decode 149.7 t/s, Akzeptanz 50 %
+niah_single_2@50 4096: 1.00 (4365 Tok, 1.2 s)
+scaling 16384: 16908 Tok, Prefill 6617 t/s, TTFT 2.6 s, Decode 187.8 t/s, Akzeptanz 66 %
+niah_single_2@50 16384: 1.00 (17317 Tok, 3.3 s)
+scaling 32768: 33885 Tok, Prefill 6730 t/s, TTFT 5.0 s, Decode 173.8 t/s, Akzeptanz 59 %
+niah_single_2@50 32768: 1.00 (32345 Tok, 6.0 s)
+scaling 65536: 64436 Tok, Prefill 6546 t/s, TTFT 9.8 s, Decode 159.3 t/s, Akzeptanz 54 %
+niah_single_2@50 65536: 1.00 (67904 Tok, 11.2 s)
+scaling 131072: 136274 Tok, Prefill 6000 t/s, TTFT 22.7 s, Decode 147.1 t/s, Akzeptanz 54 %
+niah_single_2@50 131072: 1.00 (134987 Tok, 26.1 s)
+niah_multikey_1 4096: 1.00 (4247 Tok, 1.6 s)
+niah_multivalue 4096: 1.00 (4758 Tok, 2.7 s)
+niah_multikey_1 16384: 1.00 (16187 Tok, 4.4 s)
+niah_multivalue 16384: 1.00 (16811 Tok, 5.3 s)
+niah_multikey_1 32768: 1.00 (33537 Tok, 7.8 s)
+niah_multivalue 32768: 1.00 (32403 Tok, 8.7 s)
+niah_multikey_1 65536: 1.00 (68094 Tok, 15.7 s)
+niah_multivalue 65536: 1.00 (67582 Tok, 18.4 s)
+niah_multikey_1 131072: 1.00 (137071 Tok, 32.8 s)
+niah_multivalue 131072: 1.00 (132504 Tok, 34.6 s)
+niah_multiquery 4096: 1.00 (4305 Tok, 2.8 s)
+niah_single_2@10 4096: 1.00 (4155 Tok, 1.8 s)
+niah_single_2@90 4096: 1.00 (4286 Tok, 2.1 s)
+vt 4096: 1.00 (4170 Tok, 2.9 s)
+niah_multiquery 16384: 1.00 (16304 Tok, 6.2 s)
+niah_single_2@10 16384: 1.00 (17927 Tok, 5.3 s)
+niah_single_2@90 16384: 1.00 (17866 Tok, 5.1 s)
+vt 16384: 1.00 (16455 Tok, 6.3 s)
+niah_multiquery 32768: 1.00 (33683 Tok, 10.3 s)
+niah_single_2@10 32768: 1.00 (34262 Tok, 9.2 s)
+niah_single_2@90 32768: 1.00 (33866 Tok, 9.2 s)
+vt 32768: 1.00 (32846 Tok, 10.0 s)
+niah_multiquery 65536: 1.00 (68042 Tok, 19.7 s)
+niah_single_2@10 65536: 1.00 (67776 Tok, 17.1 s)
+niah_single_2@90 65536: 1.00 (68868 Tok, 17.6 s)
+vt 65536: 1.00 (65608 Tok, 17.4 s)
+niah_multiquery 131072: 1.00 (136952 Tok, 34.6 s)
+niah_single_2@10 131072: 1.00 (138519 Tok, 34.2 s)
+niah_single_2@90 131072: 1.00 (129699 Tok, 32.1 s)
+vt 131072: 1.00 (131152 Tok, 32.4 s)
+### Langkontext fertig nach 521 s; Abruf-Score 100.0 % ueber 35 Aufgaben, 0 ausgelassen
+HumanEval/61: bestanden [526 Tok, 3.2 s]
+Mbpp/796: bestanden [95 Tok, 0.8 s]
+HumanEval/104: bestanden [523 Tok, 3.2 s]
+Mbpp/271: bestanden [456 Tok, 2.8 s]
+HumanEval/105: bestanden [870 Tok, 5.1 s]
+Mbpp/468: bestanden [6107 Tok, 35.2 s]
+HumanEval/42: bestanden [291 Tok, 1.8 s]
+Mbpp/290: bestanden [244 Tok, 1.6 s]
+HumanEval/145: nicht bestanden (AssertionError) [9621 Tok, 55.1 s]
+Mbpp/139: bestanden [554 Tok, 3.3 s]
+HumanEval/130: bestanden [1401 Tok, 7.7 s]
+Mbpp/770: bestanden [812 Tok, 4.7 s]
+HumanEval/88: bestanden [580 Tok, 3.6 s]
+Mbpp/17: bestanden [99 Tok, 0.7 s]
+HumanEval/11: bestanden [4325 Tok, 26.0 s]
+Mbpp/602: bestanden [249 Tok, 1.7 s]
+HumanEval/137: nicht bestanden (AssertionError) [32768 Tok, 138.4 s]
+Mbpp/726: bestanden [135 Tok, 1.4 s]
+HumanEval/66: bestanden [291 Tok, 2.0 s]
+Mbpp/640: bestanden [10565 Tok, 60.0 s]
+HumanEval/30: bestanden [286 Tok, 1.8 s]
+Mbpp/118: bestanden [165 Tok, 1.2 s]
+HumanEval/124: bestanden [1485 Tok, 8.3 s]
+Mbpp/101: bestanden [217 Tok, 1.5 s]
+HumanEval/154: bestanden [1046 Tok, 6.1 s]
+Mbpp/478: bestanden [883 Tok, 5.5 s]
+HumanEval/18: bestanden [441 Tok, 2.9 s]
+Mbpp/266: bestanden [77 Tok, 0.6 s]
+HumanEval/127: bestanden [888 Tok, 5.2 s]
+Mbpp/294: bestanden [968 Tok, 5.9 s]
+HumanEval/121: bestanden [324 Tok, 1.9 s]
+Mbpp/71: bestanden [366 Tok, 2.3 s]
+HumanEval/0: bestanden [339 Tok, 2.1 s]
+Mbpp/89: bestanden [267 Tok, 1.7 s]
+HumanEval/17: bestanden [422 Tok, 2.6 s]
+Mbpp/777: bestanden [387 Tok, 2.4 s]
+HumanEval/52: bestanden [232 Tok, 1.5 s]
+Mbpp/586: bestanden [271 Tok, 1.8 s]
+HumanEval/123: bestanden [862 Tok, 5.0 s]
+Mbpp/142: bestanden [510 Tok, 3.0 s]
+HumanEval/38: bestanden [1265 Tok, 7.3 s]
+Mbpp/4: bestanden [610 Tok, 3.9 s]
+HumanEval/72: bestanden [387 Tok, 2.3 s]
+Mbpp/388: bestanden [159 Tok, 1.1 s]
+HumanEval/132: bestanden [7723 Tok, 46.2 s]
+Mbpp/801: bestanden [206 Tok, 1.4 s]
+HumanEval/95: bestanden [1083 Tok, 6.4 s]
+Mbpp/286: bestanden [3447 Tok, 19.2 s]
+HumanEval/2: bestanden [344 Tok, 2.4 s]
+Mbpp/253: bestanden [425 Tok, 2.7 s]
+HumanEval/19: bestanden [385 Tok, 2.2 s]
+Mbpp/599: bestanden [278 Tok, 1.8 s]
+HumanEval/76: bestanden [11353 Tok, 64.4 s]
+Mbpp/555: bestanden [240 Tok, 1.7 s]
+HumanEval/109: bestanden [903 Tok, 5.4 s]
+Mbpp/460: bestanden [146 Tok, 1.1 s]
+HumanEval/67: bestanden [634 Tok, 3.9 s]
+Mbpp/287: bestanden [314 Tok, 2.0 s]
+HumanEval/159: bestanden [447 Tok, 2.6 s]
+Mbpp/244: nicht bestanden (SyntaxError: invalid syntax) [32768 Tok, 128.1 s]
+HumanEval/158: bestanden [708 Tok, 5.2 s]
+Mbpp/422: bestanden [368 Tok, 2.3 s]
+HumanEval/144: bestanden [711 Tok, 4.1 s]
+Mbpp/733: bestanden [1529 Tok, 9.7 s]
+HumanEval/112: bestanden [372 Tok, 2.2 s]
+Mbpp/759: bestanden [968 Tok, 5.5 s]
+HumanEval/3: bestanden [282 Tok, 1.8 s]
+Mbpp/453: bestanden [1119 Tok, 6.3 s]
+HumanEval/102: bestanden [32768 Tok, 141.1 s]
+Mbpp/279: bestanden [279 Tok, 2.4 s]
+HumanEval/54: bestanden [552 Tok, 3.4 s]
+Mbpp/282: bestanden [123 Tok, 0.9 s]
+HumanEval/32: bestanden [26022 Tok, 147.0 s]
+Mbpp/556: bestanden [523 Tok, 3.5 s]
+HumanEval/75: bestanden [22483 Tok, 113.3 s]
+Mbpp/105: bestanden [218 Tok, 1.6 s]
+HumanEval/14: bestanden [155 Tok, 0.9 s]
+Mbpp/400: bestanden [1770 Tok, 10.4 s]
+HumanEval/128: bestanden [1303 Tok, 7.3 s]
+Mbpp/226: bestanden [155 Tok, 1.2 s]
+HumanEval/53: bestanden [229 Tok, 1.3 s]
+Mbpp/758: bestanden [1127 Tok, 7.2 s]
+HumanEval/43: bestanden [564 Tok, 3.3 s]
+Mbpp/284: bestanden [130 Tok, 0.9 s]
+HumanEval/63: bestanden [705 Tok, 4.2 s]
+Mbpp/563: bestanden [157 Tok, 1.2 s]
+HumanEval/99: bestanden [32768 Tok, 120.3 s]
+Mbpp/427: bestanden [136 Tok, 1.2 s]
+HumanEval/49: bestanden [806 Tok, 4.7 s]
+Mbpp/627: bestanden [680 Tok, 4.2 s]
+HumanEval/65: bestanden [1575 Tok, 9.1 s]
+Mbpp/87: bestanden [2507 Tok, 15.1 s]
+HumanEval/118: bestanden [897 Tok, 5.4 s]
+Mbpp/85: bestanden [122 Tok, 1.0 s]
+HumanEval/115: bestanden [729 Tok, 4.9 s]
+Mbpp/557: bestanden [73 Tok, 0.6 s]
+HumanEval/64: bestanden [1103 Tok, 6.3 s]
+Mbpp/91: bestanden [159 Tok, 1.2 s]
+HumanEval/16: bestanden [207 Tok, 1.4 s]
+Mbpp/301: bestanden [510 Tok, 3.1 s]
+HumanEval/83: bestanden [1273 Tok, 6.7 s]
+Mbpp/624: bestanden [107 Tok, 0.8 s]
+HumanEval/69: bestanden [657 Tok, 4.1 s]
+Mbpp/632: bestanden [214 Tok, 1.5 s]
+HumanEval/131: bestanden [266 Tok, 1.5 s]
+Mbpp/438: bestanden [10085 Tok, 55.9 s]
+HumanEval/25: bestanden [587 Tok, 3.7 s]
+Mbpp/259: bestanden [634 Tok, 4.0 s]
+HumanEval/78: bestanden [271 Tok, 1.8 s]
+Mbpp/306: bestanden [30468 Tok, 173.7 s]
+HumanEval/110: bestanden [1333 Tok, 8.7 s]
+Mbpp/7: bestanden [1731 Tok, 10.5 s]
+HumanEval/13: bestanden [199 Tok, 1.3 s]
+Mbpp/413: bestanden [141 Tok, 1.0 s]
+HumanEval/91: bestanden [1154 Tok, 7.3 s]
+Mbpp/751: bestanden [231 Tok, 1.5 s]
+HumanEval/134: bestanden [3901 Tok, 21.8 s]
+Mbpp/585: bestanden [153 Tok, 1.2 s]
+HumanEval/140: bestanden [452 Tok, 2.8 s]
+Mbpp/633: bestanden [12555 Tok, 71.2 s]
+HumanEval/36: bestanden [794 Tok, 5.1 s]
+Mbpp/451: bestanden [164 Tok, 1.1 s]
+HumanEval/60: bestanden [235 Tok, 1.4 s]
+Mbpp/300: bestanden [1982 Tok, 11.7 s]
+HumanEval/92: bestanden [1025 Tok, 6.4 s]
+Mbpp/79: bestanden [130 Tok, 0.9 s]
+HumanEval/27: bestanden [257 Tok, 1.6 s]
+Mbpp/454: bestanden [1761 Tok, 10.0 s]
+HumanEval/120: bestanden [429 Tok, 2.6 s]
+Mbpp/392: bestanden [2011 Tok, 12.0 s]
+HumanEval/74: bestanden [379 Tok, 2.4 s]
+Mbpp/788: bestanden [302 Tok, 1.9 s]
+HumanEval/51: bestanden [270 Tok, 1.6 s]
+Mbpp/610: bestanden [413 Tok, 2.5 s]
+HumanEval/136: bestanden [456 Tok, 2.7 s]
+Mbpp/786: bestanden [223 Tok, 1.5 s]
+HumanEval/4: bestanden [440 Tok, 2.6 s]
+Mbpp/127: bestanden [82 Tok, 0.6 s]
+HumanEval/96: bestanden [733 Tok, 4.1 s]
+Mbpp/583: bestanden [1117 Tok, 6.1 s]
+HumanEval/150: bestanden [410 Tok, 2.4 s]
+Mbpp/84: nicht bestanden (SyntaxError: unterminated string literal (detected at line 1)) [32768 Tok, 125.8 s]
+HumanEval/41: bestanden [334 Tok, 2.6 s]
+Mbpp/421: bestanden [126 Tok, 1.0 s]
+HumanEval/162: bestanden [471 Tok, 2.9 s]
+Mbpp/96: bestanden [273 Tok, 1.6 s]
+HumanEval/133: bestanden [227 Tok, 1.4 s]
+Mbpp/129: bestanden [2117 Tok, 12.5 s]
+HumanEval/101: bestanden [452 Tok, 2.9 s]
+Mbpp/161: bestanden [136 Tok, 0.9 s]
+HumanEval/94: bestanden [4151 Tok, 23.0 s]
+Mbpp/554: bestanden [143 Tok, 1.2 s]
+HumanEval/147: bestanden [2390 Tok, 13.5 s]
+Mbpp/68: bestanden [148 Tok, 1.0 s]
+HumanEval/89: bestanden [784 Tok, 4.8 s]
+Mbpp/562: bestanden [160 Tok, 1.2 s]
+HumanEval/31: bestanden [343 Tok, 2.0 s]
+Mbpp/251: bestanden [124 Tok, 0.8 s]
+HumanEval/116: bestanden [14890 Tok, 81.9 s]
+Mbpp/116: bestanden [371 Tok, 2.4 s]
+HumanEval/21: bestanden [440 Tok, 2.6 s]
+Mbpp/753: bestanden [464 Tok, 3.0 s]
+HumanEval/122: nicht bestanden (SyntaxError: invalid syntax) [32768 Tok, 127.5 s]
+Mbpp/637: bestanden [142 Tok, 1.5 s]
+HumanEval/9: bestanden [221 Tok, 1.4 s]
+Mbpp/99: bestanden [153 Tok, 1.1 s]
+HumanEval/82: bestanden [381 Tok, 2.1 s]
+Mbpp/739: bestanden [5009 Tok, 27.6 s]
+HumanEval/34: bestanden [416 Tok, 2.6 s]
+Mbpp/433: bestanden [268 Tok, 1.7 s]
+HumanEval/85: bestanden [243 Tok, 1.4 s]
+Mbpp/457: bestanden [217 Tok, 1.3 s]
+HumanEval/146: bestanden [1048 Tok, 6.4 s]
+Mbpp/229: nicht bestanden (AssertionError) [498 Tok, 3.3 s]
+HumanEval/125: bestanden [1380 Tok, 7.6 s]
+Mbpp/721: bestanden [1038 Tok, 6.5 s]
+HumanEval/47: bestanden [722 Tok, 4.4 s]
+Mbpp/74: bestanden [497 Tok, 2.9 s]
+HumanEval/20: bestanden [618 Tok, 3.7 s]
+Mbpp/124: bestanden [13756 Tok, 73.5 s]
+HumanEval/141: bestanden [583 Tok, 3.6 s]
+Mbpp/574: bestanden [2146 Tok, 11.6 s]
+HumanEval/81: bestanden [2144 Tok, 11.4 s]
+Mbpp/443: bestanden [419 Tok, 2.8 s]
+HumanEval/117: bestanden [716 Tok, 4.6 s]
+Mbpp/425: bestanden [115 Tok, 0.8 s]
+HumanEval/157: bestanden [1491 Tok, 8.8 s]
+Mbpp/293: bestanden [192 Tok, 1.3 s]
+HumanEval/142: bestanden [620 Tok, 3.6 s]
+Mbpp/165: bestanden [496 Tok, 3.1 s]
+HumanEval/126: bestanden [836 Tok, 4.9 s]
+Mbpp/128: bestanden [162 Tok, 1.2 s]
+HumanEval/100: bestanden [377 Tok, 2.3 s]
+Mbpp/582: bestanden [483 Tok, 3.0 s]
+HumanEval/113: bestanden [1285 Tok, 7.1 s]
+Mbpp/270: bestanden [407 Tok, 2.4 s]
+HumanEval/111: bestanden [771 Tok, 4.7 s]
+Mbpp/16: bestanden [1347 Tok, 8.2 s]
+HumanEval/98: bestanden [334 Tok, 1.9 s]
+Mbpp/115: bestanden [668 Tok, 4.2 s]
+code humaneval: 97/100 bestanden = 97.0 % (95 %-Intervall 92-99 %)
+code mbpp: 97/100 bestanden = 97.0 % (95 %-Intervall 92-99 %)
+### stdbench fertig nach 3043 s

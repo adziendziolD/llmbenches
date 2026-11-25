@@ -1,0 +1,18 @@
+### stdbench 2026-11-24 10:43 model=inkling2-mini-ds cfg=dspark budget=ohne
+speed code 1: 57.81 t/s, prefill 359 t/s
+speed code 2: 57.91 t/s, prefill 377 t/s
+speed code 3: 57.90 t/s, prefill 377 t/s
+speed prosa 1: 35.81 t/s, prefill 377 t/s
+speed prosa 2: 35.80 t/s, prefill 376 t/s
+speed prosa 3: 35.75 t/s, prefill 392 t/s
+speed reasoning 1: 79.02 t/s, prefill 535 t/s
+speed reasoning 2: 79.01 t/s, prefill 535 t/s
+speed reasoning 3: 78.75 t/s, prefill 547 t/s
+speed Median 57.90 t/s
+Kalibrierung (Zeichen je Token):
+scaling 4096: 4343 Tok, Prefill 1176 t/s, TTFT 3.7 s, Decode 29.2 t/s, Akzeptanz 15 %
+niah_single_2@50 4096: 1.00 (4446 Tok, 7.6 s)
+scaling 16384: 17293 Tok, Prefill 697 t/s, TTFT 24.8 s, Decode 22.8 t/s, Akzeptanz 19 %
+niah_single_2@50 16384: 1.00 (17626 Tok, 30.9 s)
+scaling 32768: 34850 Tok, Prefill 409 t/s, TTFT 85.2 s, Decode 18.5 t/s, Akzeptanz 24 %
+niah_single_2@50 32768: 1.00 (32467 Tok, 80.3 s)

@@ -1,0 +1,52 @@
+# inkling2-mini-i8.recipe -- wie data/recipes/inkling2-mini.recipe, aber ALLE Experten (auch die NVFP4-Schichten 0..19)
+# als rotiertes int8 (i8a8h): der NVFP4-Kernel in libr4d hat kein WMMA (130 GB/s, Prefill pro Token), i8a8h ~560 GB/s.
+# Lokal, 2026-11-24 (Stufe 1 der Inkling-Beschleunigung).
+
+blk.0.e*.gu                       rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.0.e*.dn                       rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.1.e*.gu                       rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.1.e*.dn                       rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.2.e*.gu                       rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.2.e*.dn                       rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.3.e*.gu                       rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.3.e*.dn                       rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.4.e*.gu                       rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.4.e*.dn                       rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.5.e*.gu                       rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.5.e*.dn                       rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.6.e*.gu                       rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.6.e*.dn                       rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.7.e*.gu                       rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.7.e*.dn                       rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.8.e*.gu                       rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.8.e*.dn                       rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.9.e*.gu                       rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.9.e*.dn                       rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.10.e*.gu                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.10.e*.dn                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.11.e*.gu                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.11.e*.dn                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.12.e*.gu                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.12.e*.dn                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.13.e*.gu                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.13.e*.dn                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.14.e*.gu                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.14.e*.dn                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.15.e*.gu                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.15.e*.dn                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.16.e*.gu                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.16.e*.dn                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.17.e*.gu                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.17.e*.dn                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.18.e*.gu                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.18.e*.dn                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.19.e*.gu                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.19.e*.dn                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.20.e*.gu                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.20.e*.dn                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.21.e*.gu                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.21.e*.dn                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.22.e*.gu                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.22.e*.dn                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.23.e*.gu                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.23.e*.dn                      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search

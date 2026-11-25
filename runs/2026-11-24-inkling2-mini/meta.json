@@ -1,0 +1,54 @@
+{
+ "id": "2026-11-24-inkling2-mini",
+ "title": "Inkling 2 Mini auf Radiance 2.2: NVFP4 wie geliefert vs. alle Experten int8",
+ "date": "2026-11-24",
+ "timestamp": "2026-11-24T08:10+01:00",
+ "question": "Schafft Inkling 2 Mini ohne DSpark-Drafter die Zielmarke von 100 t/s Output bei c=1? Und was bringt es, alle Experten auf rotiertes int8 umzurechnen (Stufe 1)?",
+ "machine": {
+  "GPU": "2x AMD Radeon AI PRO R9700, gfx1201, je 31,86 GiB VRAM (Inkling nutzt nur eine Karte)",
+  "CPU": "AMD Ryzen Threadripper PRO 3975WX, 32 Kerne",
+  "RAM": "123 GiB",
+  "OS": "Ubuntu 26.04, Kernel 7.0"
+ },
+ "model": {
+  "Modell": "inkling2-mini.rad (17,6 GiB): NVFP4-Experten wie geliefert, MXFP8 der Schichten 20-23 als rotiertes int8, Rest bf16",
+  "Engine": "Radiance 2.2.0 (main f1113ee9 + lokale Patches, Branch main-local), arch/inkling2 vom 21.11."
+ },
+ "method": {
+  "Sampling": "greedy (temperature 0, top_k 1, seed 42)",
+  "Messung": "3 Prompt-Typen x 4 Wiederholungen, 256 Tokens, ein Warmlauf, direkt am Radiance-Port 8951",
+  "Kennzahl": "Median der Einzelwerte"
+ },
+ "cmdline": "radiance --config inkling2-mini.yaml (tp 1, max-num-seqs 8, max-model-len 262144, kv-cache-dtype i8), siehe _beilagen",
+ "backends": {
+  "radiance": {
+   "label": "NVFP4-Experten (wie geliefert)",
+   "device": "ROCm0 (tp 1)",
+   "detail": "so wie der llm-router es startet (scripts/radiance inkling2-mini)"
+  },
+  "radiance_i8": {
+   "label": "alle Experten int8 (i8a8h)",
+   "device": "ROCm0 (tp 1)",
+   "detail": "inkling2-mini-i8.rad (26,2 GiB, Rezept ~/radiance-work/recipes/inkling2-mini-i8.recipe), max-model-len 98304, max-num-seqs 4, ueber den llm-router gemessen"
+  }
+ },
+ "configs": {
+  "baseline": {
+   "label": "256 Tokens",
+   "order": 0
+  }
+ },
+ "prompts": {
+  "code": "Python-Klasse fuer einen LRU-Cache",
+  "prosa": "Fliesstext zur Heizkostenabrechnung in einer WEG",
+  "reasoning": "Einholvorgang zweier Zuege"
+ },
+ "notes": [
+  "Median 28,6 t/s Output, rund 135-145 t/s Prefill: weit unter dem Ziel von 100 t/s.",
+  "Zum Vergleich (Lauf 2026-10-17): Qwen3.8-27B FP8 tp2 107 t/s / 2183 t/s Prefill, Flash-Next 170 t/s.",
+  "Alle Ops laufen auf libr4d (kein Referenz-Fallback). Das Plugin ist drei Tage alt und noch nicht auf Tempo optimiert; der Prefill-Wert zeigt, dass der Engpass im Plugin selbst liegt, nicht im fehlenden Drafter.",
+  "int8: Median 35,9 t/s Output (+26 %). Prefill langer Prompts: 2031 t/s bei 980, 1355 bei 3220, 942 bei 9620 Tokens (NVFP4: 195 t/s bei 2820) -> rund 7x.",
+  "Qualitaet int8 gegen NVFP4 (Radiance-KL-Modus, 25218 Positionen Deutsch/Englisch/Code): KL mean 0,0065, median 0,0015, p99 0,064, Top-1 97,2 %, PPL 4,737 vs 4,744.",
+  "Preis: 23,4 GiB Experten statt ~15, Kontext im Router auf 98304 und 4 Sequenzen gesenkt."
+ ]
+}

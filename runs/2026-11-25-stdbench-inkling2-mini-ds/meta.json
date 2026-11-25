@@ -1,0 +1,26 @@
+{
+ "id": "2026-11-25-stdbench-inkling2-mini-ds",
+ "title": "stdbench: inkling2-mini-ds",
+ "date": "2026-11-25",
+ "timestamp": "2026-11-25T09:37+01:00",
+ "question": "Neuer Attention-Kernel (attn_paged_rel ueber Split-KV/WMMA, src-attn 32df381c); Einstellungen wie 2026-11-24-stdbench-inkling2-mini-ds-2",
+ "model": {
+  "Modell": "inkling2-mini-ds",
+  "Engine": "radiance"
+ },
+ "method": {
+  "Werkzeug": "tools/stdbench.py ueber den llm-router (Admin-Key, Port des Routers)",
+  "Teile": "speed,ctx,code",
+  "Langkontext": "4096,16384,32768,65536,131072",
+  "Coding max_tokens": "32768",
+  "Zeitlimit": "ohne",
+  "Thinking": "an"
+ },
+ "cmdline": "python3 tools/stdbench.py --run runs/2026-11-25-stdbench-inkling2-mini-ds --backend radiance --cfg stdbench --parts speed,ctx,code --lengths 4096,16384,32768,65536,131072 --budget 0 --code-tokens 32768 --code-limit 100 --tasks core --url http://127.0.0.1:8951 --model inkling2-mini-ds",
+ "backends": {
+  "radiance": {
+   "label": "inkling2-mini-ds",
+   "detail": "ueber den llm-router"
+  }
+ }
+}

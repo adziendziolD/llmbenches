@@ -1,0 +1,113 @@
+### stdbench 2026-11-24 17:12 model=inkling2-mini-ds cfg=stdbench budget=ohne
+speed code 1: 81.40 t/s, prefill 515 t/s
+speed code 2: 81.79 t/s, prefill 516 t/s
+speed code 3: 81.86 t/s, prefill 519 t/s
+speed prosa 1: 52.42 t/s, prefill 543 t/s
+speed prosa 2: 52.41 t/s, prefill 542 t/s
+speed prosa 3: 52.39 t/s, prefill 543 t/s
+speed reasoning 1: 122.61 t/s, prefill 747 t/s
+speed reasoning 2: 122.62 t/s, prefill 760 t/s
+speed reasoning 3: 122.61 t/s, prefill 761 t/s
+speed Median 81.79 t/s
+Kalibrierung (Zeichen je Token):
+scaling 4096: 4343 Tok, Prefill 2000 t/s, TTFT 2.2 s, Decode 47.7 t/s, Akzeptanz 22 %
+niah_single_2@50 4096: 1.00 (4446 Tok, 5.2 s)
+scaling 16384: 17293 Tok, Prefill 1280 t/s, TTFT 13.5 s, Decode 32.3 t/s, Akzeptanz 26 %
+niah_single_2@50 16384: 1.00 (17626 Tok, 19.2 s)
+scaling 32768: 34850 Tok, Prefill 809 t/s, TTFT 43.1 s, Decode 19.3 t/s, Akzeptanz 22 %
+niah_single_2@50 32768: 1.00 (32467 Tok, 44.1 s)
+scaling 65536: 64675 Tok, Prefill 488 t/s, TTFT 132.7 s, Decode 11.6 t/s, Akzeptanz 19 %
+niah_single_2@50 65536: 1.00 (69434 Tok, 164.9 s)
+scaling 131072: 0 Tok, Prefill 0 t/s, TTFT 0.0 s, Decode 0.0 t/s
+niah_single_2@50 131072: 0.00 (0 Tok, 600.0 s) [nur im Reasoning]
+scaling 262144: 0 Tok, Prefill 0 t/s, TTFT 0.0 s, Decode 0.0 t/s
+niah_single_2@50 262144: 0.00 (0 Tok, 600.1 s) [nur im Reasoning]
+niah_multikey_1 4096: 1.00 (4526 Tok, 83.4 s)
+niah_multivalue 4096: 1.00 (4169 Tok, 8.2 s) [nur im Reasoning]
+niah_multikey_1 16384: 1.00 (17399 Tok, 19.2 s)
+niah_multivalue 16384: 1.00 (17435 Tok, 24.1 s) [nur im Reasoning]
+niah_multikey_1 32768: 1.00 (34423 Tok, 48.5 s)
+niah_multivalue 32768: 1.00 (32483 Tok, 50.8 s) [nur im Reasoning]
+niah_multikey_1 65536: 1.00 (69199 Tok, 172.7 s)
+niah_multivalue 65536: 0.75 (69367 Tok, 181.2 s) [nur im Reasoning]
+niah_multikey_1 131072: 0.00 (0 Tok, 600.0 s) [nur im Reasoning]
+niah_multivalue 131072: 0.00 (0 Tok, 600.0 s) [nur im Reasoning]
+niah_multikey_1 262144: 0.00 (0 Tok, 600.1 s) [nur im Reasoning]
+niah_multivalue 262144: 0.00 (0 Tok, 600.1 s) [nur im Reasoning]
+niah_multiquery 4096: 1.00 (4502 Tok, 63.5 s)
+niah_single_2@10 4096: 1.00 (4117 Tok, 5.0 s)
+niah_single_2@90 4096: 1.00 (4641 Tok, 5.3 s)
+vt 4096: 1.00 (4129 Tok, 9.9 s) [nur im Reasoning]
+niah_multiquery 16384: 1.00 (17221 Tok, 22.5 s) [nur im Reasoning]
+niah_single_2@10 16384: 1.00 (16478 Tok, 17.7 s)
+niah_single_2@90 16384: 1.00 (18281 Tok, 19.2 s)
+vt 16384: 0.00 (16414 Tok, 24.0 s)
+niah_multiquery 32768: 1.00 (33803 Tok, 51.8 s)
+niah_single_2@10 32768: 1.00 (34491 Tok, 51.5 s)
+niah_single_2@90 32768: 1.00 (33736 Tok, 47.7 s)
+vt 32768: 0.60 (32808 Tok, 54.2 s)
+niah_multiquery 65536: 1.00 (67686 Tok, 160.9 s)
+niah_single_2@10 65536: 1.00 (69408 Tok, 167.6 s)
+niah_single_2@90 65536: 1.00 (65631 Tok, 154.1 s)
+vt 65536: 0.00 (65566 Tok, 165.4 s)
+niah_multiquery 131072: 0.00 (0 Tok, 600.0 s) [nur im Reasoning]
+niah_single_2@10 131072: 0.00 (0 Tok, 600.0 s) [nur im Reasoning]
+niah_single_2@90 131072: 0.00 (0 Tok, 600.0 s) [nur im Reasoning]
+vt 131072: 0.00 (0 Tok, 600.0 s) [nur im Reasoning]
+niah_multiquery 262144: 0.00 (0 Tok, 600.1 s) [nur im Reasoning]
+niah_single_2@10 262144: 0.00 (0 Tok, 600.1 s) [nur im Reasoning]
+niah_single_2@90 262144: 0.00 (0 Tok, 600.1 s) [nur im Reasoning]
+vt 262144: 0.00 (0 Tok, 600.0 s) [nur im Reasoning]
+### Langkontext fertig nach 11711 s; Abruf-Score 60.4 % ueber 42 Aufgaben, 0 ausgelassen
+HumanEval/61: bestanden [1107 Tok, 71.4 s]
+Mbpp/796: bestanden [198 Tok, 2.1 s]
+HumanEval/104: bestanden [797 Tok, 8.5 s]
+Mbpp/271: bestanden [329 Tok, 3.0 s]
+HumanEval/105: bestanden [1958 Tok, 23.6 s]
+Mbpp/468: nicht bestanden (SyntaxError: unterminated string literal (detected at line 1)) [65536 Tok, 1193.2 s]
+HumanEval/42: bestanden [609 Tok, 4.6 s]
+Mbpp/290: bestanden [549 Tok, 5.2 s]
+HumanEval/145: nicht bestanden (SyntaxError: invalid syntax) [65536 Tok, 1091.4 s]
+Mbpp/139: bestanden [337 Tok, 3.4 s]
+HumanEval/130: bestanden [3699 Tok, 45.4 s]
+Mbpp/770: bestanden [367 Tok, 3.6 s]
+HumanEval/88: bestanden [728 Tok, 7.3 s]
+Mbpp/17: bestanden [138 Tok, 1.0 s]
+HumanEval/11: nicht bestanden (AssertionError) [2781 Tok, 38.9 s]
+Mbpp/602: bestanden [1632 Tok, 21.6 s]
+HumanEval/137: nicht bestanden (SyntaxError: unterminated string literal (detected at line 25)) [65536 Tok, 1071.2 s]
+Mbpp/726: bestanden [227 Tok, 2.3 s]
+HumanEval/66: bestanden [807 Tok, 7.8 s]
+Mbpp/640: bestanden [4653 Tok, 61.4 s]
+HumanEval/30: bestanden [710 Tok, 5.7 s]
+Mbpp/118: bestanden [476 Tok, 4.4 s]
+HumanEval/124: bestanden [2143 Tok, 24.3 s]
+Mbpp/101: bestanden [325 Tok, 2.9 s]
+HumanEval/154: bestanden [2000 Tok, 24.4 s]
+Mbpp/478: bestanden [418 Tok, 4.2 s]
+HumanEval/18: bestanden [1329 Tok, 15.1 s]
+Mbpp/266: bestanden [232 Tok, 2.0 s]
+HumanEval/127: bestanden [996 Tok, 10.8 s]
+Mbpp/294: bestanden [339 Tok, 3.9 s]
+HumanEval/121: bestanden [803 Tok, 7.6 s]
+Mbpp/71: bestanden [965 Tok, 10.1 s]
+HumanEval/0: bestanden [819 Tok, 9.2 s]
+Mbpp/89: bestanden [399 Tok, 4.3 s]
+HumanEval/17: bestanden [1562 Tok, 17.4 s]
+Mbpp/777: bestanden [2260 Tok, 26.8 s]
+HumanEval/52: bestanden [482 Tok, 4.0 s]
+Mbpp/586: bestanden [321 Tok, 3.1 s]
+HumanEval/123: bestanden [1391 Tok, 17.5 s]
+Mbpp/142: bestanden [419 Tok, 4.1 s]
+HumanEval/38: bestanden [1550 Tok, 15.0 s]
+Mbpp/4: bestanden [1147 Tok, 13.5 s]
+HumanEval/72: bestanden [570 Tok, 6.2 s]
+Mbpp/388: bestanden [365 Tok, 3.6 s]
+HumanEval/132: nicht bestanden (SyntaxError: unterminated string literal (detected at line 15)) [65536 Tok, 1177.8 s]
+Mbpp/801: bestanden [297 Tok, 2.7 s]
+HumanEval/95: bestanden [65536 Tok, 1215.1 s]
+Mbpp/286: nicht bestanden (SyntaxError: unterminated string literal (detected at line 8)) [65536 Tok, 1358.2 s]
+HumanEval/2: bestanden [2284 Tok, 31.6 s]
+Mbpp/253: bestanden [884 Tok, 11.5 s]
+HumanEval/19: bestanden [730 Tok, 6.3 s]
+Mbpp/599: bestanden [410 Tok, 3.9 s]

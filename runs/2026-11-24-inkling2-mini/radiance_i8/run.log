@@ -1,0 +1,13 @@
+code 1 36.08 t/s 345.6 pp
+code 2 36.07 t/s 346.7 pp
+code 3 36.06 t/s 362.3 pp
+code 4 36.01 t/s 359.7 pp
+prosa 1 35.98 t/s 362.2 pp
+prosa 2 35.97 t/s 363.5 pp
+prosa 3 35.86 t/s 363.6 pp
+prosa 4 35.91 t/s 377.9 pp
+reasoning 1 35.33 t/s 505.0 pp
+reasoning 2 35.33 t/s 518.1 pp
+reasoning 3 35.33 t/s 519.8 pp
+reasoning 4 35.3 t/s 540.1 pp
+Median tps: 35.94

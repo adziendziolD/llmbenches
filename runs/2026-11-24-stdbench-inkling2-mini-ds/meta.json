@@ -1,0 +1,26 @@
+{
+ "id": "2026-11-24-stdbench-inkling2-mini-ds",
+ "title": "stdbench: inkling2-mini-ds",
+ "date": "2026-11-24",
+ "timestamp": "2026-11-24T17:12+01:00",
+ "question": "Drafter - + TP2 impl + INT8 Recipe",
+ "model": {
+  "Modell": "inkling2-mini-ds",
+  "Engine": "radiance"
+ },
+ "method": {
+  "Werkzeug": "tools/stdbench.py ueber den llm-router (Admin-Key, Port des Routers)",
+  "Teile": "speed,ctx,code",
+  "Langkontext": "4096,16384,32768,65536,131072,262144",
+  "Coding max_tokens": "65536",
+  "Zeitlimit": "ohne",
+  "Thinking": "an"
+ },
+ "cmdline": "python3 tools/stdbench.py --url http://127.0.0.1:8888 --model inkling2-mini-ds --run runs/2026-11-24-stdbench-inkling2-mini-ds --backend radiance --cfg stdbench --parts speed,ctx,code --lengths 4096,16384,32768,65536,131072,262144 --budget 0 --code-tokens 65536 --code-limit 0 --tasks core",
+ "backends": {
+  "radiance": {
+   "label": "inkling2-mini-ds",
+   "detail": "ueber den llm-router"
+  }
+ }
+}
