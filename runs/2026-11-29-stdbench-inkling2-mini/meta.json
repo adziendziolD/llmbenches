@@ -1,0 +1,26 @@
+{
+ "id": "2026-11-29-stdbench-inkling2-mini",
+ "title": "stdbench: inkling2-mini",
+ "date": "2026-11-29",
+ "timestamp": "2026-11-29T19:40+01:00",
+ "question": "Upstream IQR-V4 + DFlash2 (Radiance 2.4.0, src-240), 1M ctx / 64 seqs; Einstellungen wie 2026-11-25-stdbench-inkling2-mini-ds",
+ "model": {
+  "Modell": "inkling2-mini",
+  "Engine": "radiance"
+ },
+ "method": {
+  "Werkzeug": "tools/stdbench.py ueber den llm-router (Admin-Key, Port des Routers)",
+  "Teile": "speed,ctx,code",
+  "Langkontext": "4096,16384,32768,65536,131072",
+  "Coding max_tokens": "32768",
+  "Zeitlimit": "ohne",
+  "Thinking": "an"
+ },
+ "cmdline": "python3 tools/stdbench.py --run runs/2026-11-29-stdbench-inkling2-mini --backend radiance --cfg stdbench --parts speed,ctx,code --lengths 4096,16384,32768,65536,131072 --budget 0 --code-tokens 32768 --code-limit 100 --tasks core --url http://127.0.0.1:8951 --model inkling2-mini",
+ "backends": {
+  "radiance": {
+   "label": "inkling2-mini",
+   "detail": "ueber den llm-router"
+  }
+ }
+}
