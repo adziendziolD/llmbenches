@@ -1,0 +1,26 @@
+{
+ "id": "2026-12-01-stdbench-daisyrose-27b",
+ "title": "stdbench: daisyrose-27b",
+ "date": "2026-12-01",
+ "timestamp": "2026-12-01T07:42+01:00",
+ "question": "RadixArk DaisyRose-27B (BF16 -> block-fp8 + DFlash2, Rezept q38-27b-fp8block-df2, daisyrose-27b-fp8.rad); Einstellungen wie 2026-12-01-stdbench-qwen3.8-27b-code",
+ "model": {
+  "Modell": "daisyrose-27b",
+  "Engine": "radiance"
+ },
+ "method": {
+  "Werkzeug": "tools/stdbench.py ueber den llm-router (Admin-Key, Port des Routers)",
+  "Teile": "speed,ctx,code",
+  "Langkontext": "4096,16384,32768,65536,131072",
+  "Coding max_tokens": "32768",
+  "Zeitlimit": "ohne",
+  "Thinking": "an"
+ },
+ "cmdline": "python3 tools/stdbench.py --run runs/2026-12-01-stdbench-daisyrose-27b --backend radiance --cfg stdbench --parts speed,ctx,code --lengths 4096,16384,32768,65536,131072 --budget 0 --code-tokens 32768 --code-limit 100 --tasks core --url http://127.0.0.1:8951 --model daisyrose-27b",
+ "backends": {
+  "radiance": {
+   "label": "daisyrose-27b",
+   "detail": "ueber den llm-router"
+  }
+ }
+}
