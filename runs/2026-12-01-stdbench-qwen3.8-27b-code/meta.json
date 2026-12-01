@@ -1,0 +1,26 @@
+{
+ "id": "2026-12-01-stdbench-qwen3.8-27b-code",
+ "title": "stdbench: qwen3.8-27b-code",
+ "date": "2026-12-01",
+ "timestamp": "2026-12-01T06:28+01:00",
+ "question": "Qwen3.8-27B FP8 + DFlash2 (qwen3.8-27b-fp8.rad); Einstellungen wie 2026-11-29-stdbench-inkling2-mini, Referenz fuer DaisyRose-27B",
+ "model": {
+  "Modell": "qwen3.8-27b-code",
+  "Engine": "radiance"
+ },
+ "method": {
+  "Werkzeug": "tools/stdbench.py ueber den llm-router (Admin-Key, Port des Routers)",
+  "Teile": "speed,ctx,code",
+  "Langkontext": "4096,16384,32768,65536,131072",
+  "Coding max_tokens": "32768",
+  "Zeitlimit": "ohne",
+  "Thinking": "an"
+ },
+ "cmdline": "python3 tools/stdbench.py --run runs/2026-12-01-stdbench-qwen3.8-27b-code --backend radiance --cfg stdbench --parts speed,ctx,code --lengths 4096,16384,32768,65536,131072 --budget 0 --code-tokens 32768 --code-limit 100 --tasks core --url http://127.0.0.1:8951 --model qwen3.8-27b-code",
+ "backends": {
+  "radiance": {
+   "label": "qwen3.8-27b-code",
+   "detail": "ueber den llm-router"
+  }
+ }
+}
