@@ -1,0 +1,26 @@
+{
+ "id": "2026-12-04-stdbench-qwen4-35b-a3b",
+ "title": "stdbench: qwen4-35b-a3b",
+ "date": "2026-12-04",
+ "timestamp": "2026-12-04T15:29+01:00",
+ "question": "Qwen4-35B-A3B (qwen4_moe, BF16 -> IQ8R int8 + MTP 3, Rezept qwen4-35b-a3b-iq8r, Build src-q4 = upstream-PR #801/#808 auf 2.4.1), tp2, kv i8, 1M ctx, max-num-batched-tokens 2048, checkpoint-slots 0; Einstellungen wie 2026-12-01-stdbench-daisyrose-27b",
+ "model": {
+  "Modell": "qwen4-35b-a3b",
+  "Engine": "radiance"
+ },
+ "method": {
+  "Werkzeug": "tools/stdbench.py ueber den llm-router (Admin-Key, Port des Routers)",
+  "Teile": "speed,ctx,code",
+  "Langkontext": "4096,16384,32768,65536,131072",
+  "Coding max_tokens": "32768",
+  "Zeitlimit": "ohne",
+  "Thinking": "an"
+ },
+ "cmdline": "python3 tools/stdbench.py --run runs/2026-12-04-stdbench-qwen4-35b-a3b --backend radiance --cfg stdbench --parts speed,ctx,code --lengths 4096,16384,32768,65536,131072 --budget 0 --code-tokens 32768 --code-limit 100 --tasks core --url http://127.0.0.1:8951 --model qwen4-35b-a3b",
+ "backends": {
+  "radiance": {
+   "label": "qwen4-35b-a3b",
+   "detail": "ueber den llm-router"
+  }
+ }
+}
