@@ -1,0 +1,26 @@
+{
+ "id": "2026-12-04-stdbench-qwen4-35b-a3b-2",
+ "title": "stdbench: qwen4-35b-a3b",
+ "date": "2026-12-04",
+ "timestamp": "2026-12-04T16:11+01:00",
+ "question": "Qwen4-35B-A3B wie 2026-12-04-stdbench-qwen4-35b-a3b, aber Server-Standard --reasoning-effort xhigh (statt Template-Default high); Sampling aus dem Container (temp 1.0/top_p 0.95/top_k 20), stdbench selbst greedy",
+ "model": {
+  "Modell": "qwen4-35b-a3b",
+  "Engine": "radiance"
+ },
+ "method": {
+  "Werkzeug": "tools/stdbench.py ueber den llm-router (Admin-Key, Port des Routers)",
+  "Teile": "speed,ctx,code",
+  "Langkontext": "4096,16384,32768,65536,131072",
+  "Coding max_tokens": "32768",
+  "Zeitlimit": "ohne",
+  "Thinking": "an"
+ },
+ "cmdline": "python3 tools/stdbench.py --run runs/2026-12-04-stdbench-qwen4-35b-a3b-2 --backend radiance --cfg xhigh --parts speed,ctx,code --lengths 4096,16384,32768,65536,131072 --budget 0 --code-tokens 32768 --code-limit 100 --tasks core --url http://127.0.0.1:8951 --model qwen4-35b-a3b",
+ "backends": {
+  "radiance": {
+   "label": "qwen4-35b-a3b",
+   "detail": "ueber den llm-router"
+  }
+ }
+}
