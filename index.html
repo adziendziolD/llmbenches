@@ -78,6 +78,16 @@ td.good { color: var(--accent); font-weight: 600; } td.bad { color: var(--warn);
 td.diffv { font-weight: 600; }
 tr.diffrow td:first-child { border-left: 3px solid var(--c3); }
 th.sep, td.sep { border-left: 1px solid var(--line); }
+.tabs { display: flex; gap: 4px; margin: -10px 0 22px; border-bottom: 1px solid var(--line); }
+.tabs button { border: none; border-bottom: 2px solid transparent; border-radius: 0; background: none;
+  padding: 7px 14px; color: var(--muted); margin-bottom: -1px; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600;
+  background: none; }
+.tabs .cnt { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 4px; }
+tr.pick { cursor: pointer; }
+tr.pick.sel td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+tr.pick.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+td.trunc { max-width: 300px; overflow: hidden; text-overflow: ellipsis; }
 </style>
 </head>
 <body>
@@ -94,6 +104,10 @@ th.sep, td.sep { border-left: 1px solid var(--line); }
       <button id="cmpbtn" aria-pressed="false" title="zwei Messungen gegenueberstellen">Vergleichen</button>
     </div>
   </header>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tab-runs" aria-selected="true">Messläufe<span class="cnt" id="cnt-runs"></span></button>
+    <button role="tab" id="tab-std" aria-selected="false" title="tools/stdbench.py: Tempo, Langkontext, HumanEval, MBPP">Standardtest<span class="cnt" id="cnt-std"></span></button>
+  </nav>
   <main id="app"><div class="empty">Lade Daten&nbsp;…</div></main>
 </div>
 
@@ -116,7 +130,13 @@ const svgEl = (t, a = {}) => {
 };
 const fmt = (v, d = 2) => v == null ? '–' : v.toFixed(d).replace('.', ',');
 
-let DATA = null, runIdx = 0, scope = 'overall';
+let DATA = null, runIdx = 0, scope = 'overall', tab = 'runs';
+
+/* Standardtest-Laeufe (tools/stdbench.py) haben Langkontext- oder Coding-Ergebnisse; sie stehen im
+ * eigenen Reiter, alle anderen unter "Messlaeufe". */
+const isStd = r => Object.values(r.results).some(b => Object.values(b).some(e => e && (e.longctx || e.code)));
+const tabOf = r => isStd(r) ? 'std' : 'runs';
+const tabRuns = t => DATA.runs.map((r, i) => [r, i]).filter(([r]) => tabOf(r) === t);
 
 /* Deeplink: #run=<id>[&scope=<prompt>] waehlt Messlauf und Prompt-Ansicht vor. */
 const stamp = r => r.timestamp ? r.timestamp.slice(0, 16).replace('T', ' ') : (r.date || '');
@@ -140,8 +160,13 @@ function selectFromHash() {
   }
   cmp = null;
   const i = p.get('run') ? DATA.runs.findIndex(r => r.id === p.get('run')) : -1;
-  if (i < 0) return false;
+  if (i < 0) {
+    if (p.get('tab') !== 'std' || !tabRuns('std').length) return false;
+    tab = 'std'; runIdx = tabRuns('std')[0][1]; scope = 'overall';
+    return true;
+  }
   runIdx = i;
+  tab = tabOf(DATA.runs[i]);
   const sc = p.get('scope');
   scope = sc && DATA.runs[i].prompts && sc in DATA.runs[i].prompts ? sc : 'overall';
   return true;
@@ -368,9 +393,13 @@ function longctxPanel(run, b, c, lc) {
 }
 
 /* ---------- Coding (tools/stdbench.py) ---------- */
-const BENCH_LABELS = { humaneval: 'HumanEval', mbpp: 'MBPP (sanitized)' };
+const BENCH_LABELS = { humaneval: 'HumanEval', mbpp: 'MBPP (sanitized)', livecodebench: 'LiveCodeBench v6',
+  aime2026: 'AIME 2026', aime2025: 'AIME 2025' };
+/* Feste Reihenfolge: erst die leichten Coding-Sammlungen, dann die schweren (stdbench --parts hard) */
+const BENCH_ORDER = ['humaneval', 'mbpp', 'livecodebench', 'aime2026', 'aime2025'];
+const benchSort = list => [...list].sort((a, b) => ((BENCH_ORDER.indexOf(a) + 1) || 99) - ((BENCH_ORDER.indexOf(b) + 1) || 99) || a.localeCompare(b));
 function codePanel(run, entries) {
-  const benches = [...new Set(entries.flatMap(([, , cd]) => Object.keys(cd.summary)))].sort();
+  const benches = benchSort(new Set(entries.flatMap(([, , cd]) => Object.keys(cd.summary))));
   const tb = $('tbody');
   for (const [b, c, cd] of entries) {
     const tr = $('tr', {}, [$('td', { class: 'l', text: `${beLabel(run, b)} · ${cfgLabel(run, c)}` })]);
@@ -393,7 +422,7 @@ function codePanel(run, entries) {
       $('th', { text: '' })])), tb])]);
   box.append($('div', { class: 'sub', text: 'Greedy, eine Antwort je Aufgabe, Tests in einer Sandbox ohne Netz ausgefuehrt (bwrap). ' +
     'Steht bei "bestanden" weniger als die ganze Sammlung, war es eine feste Stichprobe (gleiche Reihenfolge fuer alle Konfigurationen); das 95 %-Intervall zeigt, wie viel die Zahl dann taugt. ' +
-    '"abgeschnitten" = Antwort erreichte max_tokens.' }));
+    '"abgeschnitten" = Antwort erreichte max_tokens. LiveCodeBench: versteckte Testfaelle, 6 s je Test; AIME: Zahl im letzten \\boxed{} gegen die Loesung.' }));
   for (const [b, c, cd] of entries) if (cd.failed?.length)
     box.append($('details', {}, [$('summary', { text: `${beLabel(run, b)} · ${cfgLabel(run, c)}: ${cd.failed.length} nicht bestanden` }),
       $('pre', { text: cd.failed.map(f => `${f.id}  ${f.why}`).join('\n') })]));
@@ -563,7 +592,7 @@ function renderCompare() {
   /* Coding */
   const ca = A.e.code, cb = B.e.code;
   if (ca && cb) {
-    const benches = [...new Set([...Object.keys(ca.summary || {}), ...Object.keys(cb.summary || {})])].sort();
+    const benches = benchSort(new Set([...Object.keys(ca.summary || {}), ...Object.keys(cb.summary || {})]));
     const r = benches.map(be => {
       const a = ca.summary[be], b = cb.summary[be];
       return $('tr', {}, [$('td', { class: 'l', text: BENCH_LABELS[be] || be }),
@@ -579,7 +608,7 @@ function renderCompare() {
       dcell(ca.truncated, cb.truncated, { better: 'down' }),
       $('td', { class: 'l sub sep', colspan: 6, text: `Laufzeit des Coding-Teils: A ${ca.elapsed_s != null ? Math.round(ca.elapsed_s) + ' s' : '–'}, ` +
         `B ${cb.elapsed_s != null ? Math.round(cb.elapsed_s) + ' s' : '–'}` })]));
-    app.append($('h2', { text: 'Coding' }));
+    app.append($('h2', { text: 'Coding und schwere Aufgaben' }));
     app.append(table([$('th', { class: 'l', text: 'Sammlung' }), ...thAB('pass@1'), ...thAB('bestanden'), ...thAB('Decode t/s')], r));
 
     /* Aufgaben, die nur eine Seite besteht: nur bei gleicher Stichprobe sinnvoll */
@@ -598,15 +627,89 @@ function renderCompare() {
     app.append($('div', { class: 'empty', text: 'Die beiden Messungen haben keinen gemeinsamen Teil (Durchsatz, Langkontext, Coding).' }));
 }
 
+/* ---------- Standardtest: Uebersicht aller stdbench-Laeufe ---------- */
+function stdOverview() {
+  const rows = [];
+  for (const [run, i] of tabRuns('std')) for (const b of Object.keys(run.results)) for (const c of cfgList(run)) {
+    const e = run.results[b][c];
+    if (e && (e.longctx || e.code)) rows.push({ run, i, b, c, e });
+  }
+  const benches = benchSort(new Set(rows.flatMap(x => Object.keys(x.e.code?.summary || {}))));
+  const multi = new Set(rows.map(x => x.run.id).filter((id, k, a) => a.indexOf(id) !== k));
+  const scoreTd = (v, title) => v == null ? $('td', { class: 'cell skip', text: '–' })
+    : $('td', { class: 'cell', style: `background:${scoreBg(v)}`, title, text: `${fmt(v * 100, 1)} %` });
+  const tb = $('tbody');
+  for (const x of rows) {
+    const lc = x.e.longctx, sm = x.e.code?.summary || {};
+    const maxLen = lc?.lengths?.length ? Math.max(...lc.lengths) : null;
+    const tr = $('tr', { class: 'pick' + (x.i === runIdx ? ' sel' : ''), title: 'Details unten anzeigen' }, [
+      $('td', { class: 'l num', text: stamp(x.run) }),
+      $('td', { class: 'l', text: (x.run.model?.Modell || x.run.title || x.run.id) +
+        (multi.has(x.run.id) ? ` · ${beLabel(x.run, x.b)} / ${cfgLabel(x.run, x.c)}` : '') }),
+      $('td', { class: 'l sub trunc', title: x.run.question || '', text: x.run.question || '' }),
+      tdn(x.e.status === 'ok' ? x.e.overall?.median : null, 1),
+      scoreTd(lc?.overall, lc ? `Abruf-Score ueber ${lc.n_scored} Aufgaben, bis ${kTok(maxLen)}` : ''),
+      $('td', { class: 'num sub', text: maxLen ? kTok(maxLen) : '–' }),
+      ...benches.map(be => sm[be] ? scoreTd(sm[be].pass1,
+        `${sm[be].passed} von ${sm[be].n} bestanden (Sammlung: ${sm[be].of}), 95 %: ${fmt(sm[be].ci95[0] * 100, 0)}–${fmt(sm[be].ci95[1] * 100, 0)} %`)
+        : scoreTd(null)),
+    ]);
+    tr.onclick = () => {
+      runIdx = x.i; scope = 'overall'; document.getElementById('runsel').value = String(runIdx); render();
+      document.getElementById('detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    tb.append(tr);
+  }
+  const box = $('div', { class: 'panel scroll' }, [$('table', {}, [
+    $('thead', {}, $('tr', {}, [$('th', { class: 'l', text: 'Datum' }), $('th', { class: 'l', text: 'Modell' }),
+      $('th', { class: 'l', text: 'Notiz' }), $('th', { text: 'Decode t/s' }),
+      $('th', { style: 'text-align:center', text: 'Langkontext' }), $('th', { text: 'bis' }),
+      ...benches.map(be => $('th', { style: 'text-align:center', text: (BENCH_LABELS[be] || be) + ' pass@1' }))])),
+    tb])]);
+  box.append($('div', { class: 'sub', text: 'Je Zeile ein Standardtest (tools/stdbench.py), neueste zuerst. Decode: Median ueber die Tempo-Prompts. ' +
+    'Langkontext: Abruf-Score der Nadel-Aufgaben ueber alle Laengen bis "bis". Coding: greedy, eine Antwort je Aufgabe; ' +
+    'die Maus ueber einer Zelle zeigt Stichprobe und 95 %-Intervall. Klick auf eine Zeile zeigt den Lauf darunter.' }));
+  return box;
+}
+
+function setTab(t) {
+  if (tab === t && !cmp) return;
+  tab = t; cmp = null; scope = 'overall';
+  const list = tabRuns(t);
+  if (list.length && tabOf(DATA.runs[runIdx]) !== t) runIdx = list[0][1];
+  fillSelect();
+  render();
+}
+
+function fillSelect() {
+  const sel = document.getElementById('runsel');
+  sel.replaceChildren();
+  for (const [r, i] of tabRuns(tab)) sel.append($('option', { value: String(i), text: `${stamp(r)} · ${r.title || r.id}`.trim() }));
+  sel.value = String(runIdx);
+  for (const t of ['runs', 'std']) {
+    document.getElementById('tab-' + t).setAttribute('aria-selected', String(t === tab));
+    document.getElementById('cnt-' + t).textContent = String(tabRuns(t).length);
+  }
+}
+
 function render() {
   const btn = document.getElementById('cmpbtn');
   btn.setAttribute('aria-pressed', String(!!cmp));
   document.getElementById('runsel').disabled = !!cmp;
   if (cmp) return renderCompare();
-  const run = DATA.runs[runIdx];
-  writeHash();
   const app = document.getElementById('app');
   app.replaceChildren();
+  if (!tabRuns(tab).length) {
+    app.append($('div', { class: 'empty', text: tab === 'std' ? 'Noch kein Standardtest. Starten: Router-Tab Benchmark oder tools/stdbench.py.' : 'Keine Messlaeufe.' }));
+    return;
+  }
+  const run = DATA.runs[runIdx];
+  writeHash();
+  if (tab === 'std') {
+    app.append($('h2', { text: 'Alle Standardtests' }));
+    app.append(stdOverview());
+    app.append($('h2', { id: 'detail', text: `Lauf: ${run.title || run.id}` }));
+  }
   const backends = Object.keys(run.results);
   const cfgs = cfgList(run);
   // Konfigurationen mit Durchsatzmessung (nicht nur dem Langkontext-Teil von stdbench)
@@ -714,7 +817,7 @@ function render() {
     if (e?.code && Object.keys(e.code.summary || {}).length) cds.push([b, c, e.code]);
   }
   if (cds.length) {
-    app.append($('h2', { text: 'Coding' }));
+    app.append($('h2', { text: 'Coding und schwere Aufgaben' }));
     app.append(codePanel(run, cds));
   }
 
@@ -785,21 +888,24 @@ function boot(data) {
   document.getElementById('gen').textContent =
     `${data.runs.length} Messlauf${data.runs.length === 1 ? '' : 'e'} · Stand ${new Date(data.generated).toLocaleString('de-DE')}`;
   const sel = document.getElementById('runsel');
-  data.runs.forEach((r, i) => sel.append($('option', { value: String(i), text: `${stamp(r)} · ${r.title || r.id}`.trim() })));
-  if (!selectFromHash()) {
+  if (!data.runs.length) { sel.replaceChildren(); }
+  else if (!selectFromHash()) {
     // kein (gueltiger) Deeplink: nach einem Nachladen beim bisherigen Lauf bleiben
     const keep = prevId ? data.runs.findIndex(r => r.id === prevId) : -1;
-    runIdx = keep >= 0 ? keep : 0;
+    runIdx = keep >= 0 ? keep : (tabRuns(tab)[0]?.[1] ?? 0);
+    if (keep >= 0) tab = tabOf(data.runs[keep]);
   }
-  sel.value = String(runIdx);
+  if (data.runs.length) fillSelect();
   sel.onchange = () => { runIdx = +sel.value; scope = 'overall'; render(); };
   document.getElementById('cmpbtn').onclick = () => { cmp = cmp ? null : defaultCmp(); render(); };
+  document.getElementById('tab-runs').onclick = () => setTab('runs');
+  document.getElementById('tab-std').onclick = () => setTab('std');
   if (!data.runs.length) { document.getElementById('app').replaceChildren($('div', { class: 'empty', text: 'Keine Messlaeufe in runs/ gefunden. tools/collect.py ausfuehren.' })); return; }
   render();
 }
 
 window.addEventListener('hashchange', () => {
-  if (DATA && selectFromHash()) { document.getElementById('runsel').value = String(runIdx); render(); }
+  if (DATA && selectFromHash()) { fillSelect(); render(); }
 });
 
 function fail(msg) {

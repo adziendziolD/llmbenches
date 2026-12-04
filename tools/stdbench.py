@@ -7,6 +7,7 @@ llmbenches-Format:
     runs/<lauf>/<backend>/<cfg>.json          Durchsatz: 3 Prompts x N Wiederholungen, wie bisher
     runs/<lauf>/<backend>/<cfg>.longctx.json  Kontext-Skalierung und Needle-in-a-Haystack-Aufgaben
     runs/<lauf>/<backend>/<cfg>.code.json     Coding: HumanEval und MBPP, pass@1
+    runs/<lauf>/<backend>/<cfg>.hard.json     schwere Aufgaben: LiveCodeBench v6, AIME 2026/2025, pass@1
 
 Die Teile (--parts speed,ctx,code)
 ----------------------------------
@@ -39,6 +40,17 @@ Die Teile (--parts speed,ctx,code)
    Der Code laeuft in bwrap: kein Netz, System nur lesend, /home und /mnt ausgeblendet, 2 GiB
    Speicher, 20 s CPU. Ohne bwrap wird der Teil uebersprungen (--unsafe-exec erzwingt ihn).
 
+5. Schwere Aufgaben (--parts ...,hard; nicht im Standard): lange Denkketten, hier trennen sich
+   die Modelle, wo HumanEval/MBPP schon gesaettigt sind.
+     livecodebench  LiveCodeBench v6 (livecodebench/code_generation_lite test6.jsonl, 175 Aufgaben
+                    von AtCoder und LeetCode, Jan-Apr 2025), Originalprompt, versteckte Testfaelle,
+                    je Test 6 s wie im Original, Abbruch beim ersten Fehler. Die versteckten Tests
+                    sind gepickelt und werden mit einem Unpickler geladen, der keine Klasse zulaesst.
+     aime2026       AIME 2026 I+II (MathArena/aime_2026, 30 Aufgaben), Antwort in \boxed{}
+     aime2025       AIME 2025 I+II (MathArena/aime_2025, 30 Aufgaben)
+   --hard-limit N begrenzt je Sammlung (mit --seed gemischt), --hard-tokens max_tokens (Standard 65536).
+   Achtung Datenstand: LiveCodeBench endet April 2025, neuere Modelle koennen die Aufgaben kennen.
+
 MTP / Drafter
 -------------
 Liefert der Server timings.draft_n / draft_n_accepted (llama-server, Radiance), steht die
@@ -57,7 +69,7 @@ Prefill-Messung nicht schoent.
 
 Aufruf
 ------
-    tools/stdbench.py --url http://127.0.0.1:8888 --model inkling2-mini-ds --key "$KEY" \\
+    tools/stdbench.py --url http://127.0.0.1:8888 --model inkling2-mini --key "$KEY" \\
         --run runs/2026-11-24-inkling2-dspark --backend radiance --cfg dspark
 
     --lengths 4096,16384,32768,65536   Ziel-Kontextlaengen in Token (Standard)
@@ -72,6 +84,10 @@ Aufruf
     --code-share 0.4                   Budgetanteil fuer den Coding-Teil
     --code-bench humaneval,mbpp        Coding-Sammlungen
     --code-tokens 32768                max_tokens je Coding-Antwort (Reasoning zaehlt mit)
+    --hard-bench livecodebench,aime2026,aime2025   schwere Sammlungen (Teil hard)
+    --hard-limit 0                     hoechstens N Aufgaben je schwerer Sammlung, 0 = alle
+    --hard-tokens 65536                max_tokens je schwerer Aufgabe
+    --effort xhigh                     reasoning_effort je Anfrage, leer = Server-Standard
 
 Der Schluessel kann auch in der Umgebung stehen: LLMB_KEY.
 """
@@ -159,9 +175,10 @@ class Client:
         self.url = url.rstrip("/") + "/v1/chat/completions"
         self.model, self.key, self.extra, self.timeout = model, key, extra, timeout
 
-    def chat(self, text, max_tokens, timeout=None):
+    def chat(self, text, max_tokens, timeout=None, system=None):
         timeout = timeout or self.timeout
-        body = {"model": self.model, "messages": [{"role": "user", "content": text}],
+        msgs = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": text}]
+        body = {"model": self.model, "messages": msgs,
                 "max_tokens": max_tokens, "temperature": 0, "top_k": 1, "seed": 42, "stream": True,
                 "stream_options": {"include_usage": True}, **self.extra}
         hdr = {"Content-Type": "application/json"}
@@ -379,11 +396,16 @@ def main():
                     help="Sekunden ohne Daten vom Server (langer Prefill), bis eine Anfrage aufgibt")
     ap.add_argument("--no-think", action="store_true")
     ap.add_argument("--tasks", default="core", help="core | all | kommagetrennte Namen")
-    ap.add_argument("--parts", default="speed,ctx,code", help="Teile, kommagetrennt: speed, ctx, code")
+    ap.add_argument("--parts", default="speed,ctx,code", help="Teile, kommagetrennt: speed, ctx, code, hard")
     ap.add_argument("--code-share", type=float, default=0.4,
                     help="Anteil des Budgets, der dem Coding-Teil vorbehalten ist")
     ap.add_argument("--code-bench", default="humaneval,mbpp", help="humaneval, mbpp (abwechselnd gezogen)")
     ap.add_argument("--code-tokens", type=int, default=32768, help="max_tokens je Coding-Antwort")
+    ap.add_argument("--hard-bench", default="livecodebench,aime2026,aime2025",
+                    help="schwere Sammlungen: livecodebench, aime2026, aime2025 (abwechselnd gezogen)")
+    ap.add_argument("--hard-limit", type=int, default=0, help="hoechstens so viele Aufgaben je schwerer Sammlung; 0 = alle")
+    ap.add_argument("--hard-tokens", type=int, default=65536, help="max_tokens je schwerer Aufgabe")
+    ap.add_argument("--effort", default="", help="reasoning_effort je Anfrage (z.B. low, high, xhigh); leer = Server-Standard")
     ap.add_argument("--unsafe-exec", action="store_true",
                     help="erzeugten Code ohne bwrap-Sandbox ausfuehren (nur wenn bwrap fehlt)")
     ap.add_argument("--seed", type=int, default=42)
@@ -393,12 +415,16 @@ def main():
     extra = json.loads(a.extra_body)
     if a.no_think:
         extra.setdefault("chat_template_kwargs", {})["enable_thinking"] = False
+    if a.effort:
+        # Radiance liest das Feld oben, llama-server/Jinja die Template-Variable
+        extra["reasoning_effort"] = a.effort
+        extra.setdefault("chat_template_kwargs", {})["reasoning_effort"] = a.effort
     cl = Client(a.url, a.model, a.key, extra, a.timeout)
     out = os.path.join(a.run, a.backend)
     os.makedirs(out, exist_ok=True)
     t_start = time.time()
     parts = {x.strip() for x in a.parts.split(",") if x.strip()}
-    bad = parts - {"speed", "ctx", "code"}
+    bad = parts - {"speed", "ctx", "code", "hard"}
     if bad:
         sys.exit(f"unbekannte Teile: {bad}")
     left = (lambda: a.budget - (time.time() - t_start)) if a.budget > 0 else (lambda: float("inf"))
@@ -411,7 +437,8 @@ def main():
         s = " ".join(str(v) for v in x)
         print(s, flush=True); log.write(s + "\n"); log.flush()
 
-    say(f"### stdbench {time.strftime('%Y-%m-%d %H:%M')} model={a.model} cfg={a.cfg} budget={f"{a.budget:.0f}s" if a.budget > 0 else "ohne"}")
+    say(f"### stdbench {time.strftime('%Y-%m-%d %H:%M')} model={a.model} cfg={a.cfg} budget={f"{a.budget:.0f}s" if a.budget > 0 else "ohne"}"
+        + (f" effort={a.effort}" if a.effort else ""))
 
     # ---- 1. Durchsatz
     if "speed" in parts:
@@ -442,6 +469,8 @@ def main():
         run_ctx(a, cl, say, ctx_left, t_start, out)
     if "code" in parts:
         run_code(a, cl, say, left, t_start, out)
+    if "hard" in parts:
+        run_hard(a, cl, say, left, t_start, out)
     say(f"### stdbench fertig nach {time.time() - t_start:.0f} s")
     return 0
 
@@ -741,6 +770,300 @@ def run_code(a, cl, say, left, t_start, out):
             f"{'' if passed else ' (' + why + ')'} [{r['pred_n']} Tok, {r['wall_s']:.1f} s]")
         save(False)
     progress(a, out, "code", len(rows), len(order))
+    save(True)
+
+
+# ---------------------------------------------------------------- Teil 5: schwere Aufgaben
+HARD_SETS = ("livecodebench", "aime2026", "aime2025")
+LCB_URL = "https://huggingface.co/datasets/livecodebench/code_generation_lite/resolve/main/test6.jsonl"
+AIME_API = ("https://datasets-server.huggingface.co/rows?dataset=MathArena/{ds}"
+            "&config=default&split=train&offset=0&length=100")
+# LiveCodeBench-Originalprompt (lcb_runner/prompts/code_generation.py, generische Chat-Variante)
+LCB_SYSTEM = ("You are an expert Python programmer. You will be given a question (problem specification) and "
+              "will generate a correct Python program that matches the specification and passes all tests.")
+LCB_FMT_CALL = ("### Format: You will use the following starter code to write the solution to the problem and "
+                "enclose your code within delimiters.\n```python\n{starter}\n```\n\n")
+LCB_FMT_STDIN = ("### Format: Read the inputs from stdin solve the problem and write the answer to stdout (do not "
+                 "directly test on the sample inputs). Enclose your code within delimiters as follows. Ensure that "
+                 "when the python program runs, it reads the inputs, runs the algorithm and writes output to "
+                 "STDOUT.\n```python\n# YOUR CODE HERE\n```\n\n")
+# lcb_runner/evaluation/testing_util.py: diese Importe stehen vor jeder Loesung
+LCB_IMPORTS = ("from string import *\nfrom re import *\nfrom datetime import *\nfrom collections import *\n"
+               "from heapq import *\nfrom bisect import *\nfrom copy import *\nfrom math import *\n"
+               "from random import *\nfrom statistics import *\nfrom itertools import *\nfrom functools import *\n"
+               "from operator import *\nfrom io import *\nfrom sys import *\nfrom json import *\n"
+               "from builtins import *\nfrom typing import *\nimport string\nimport re\nimport datetime\n"
+               "import collections\nimport heapq\nimport bisect\nimport copy\nimport math\nimport random\n"
+               "import statistics\nimport itertools\nimport functools\nimport operator\nimport io\nimport sys\n"
+               "import json\nsys.setrecursionlimit(50000)\n")
+AIME_INSTR = "Please reason step by step, and put your final answer within \\boxed{}."
+LCB_TEST_S = 6   # Sekunden je Testfall, wie LiveCodeBench
+
+# Laeuft in der Sandbox: prog.py gegen tests.json, je Test ein eigener Prozess, Abbruch beim ersten Fehler.
+LCB_RUNNER = r'''
+import json, subprocess, sys
+from decimal import Decimal, InvalidOperation
+kind, fn, limit = sys.argv[1], sys.argv[2], float(sys.argv[3])
+tests = json.load(open("tests.json"))
+CALL = """
+import json, sys
+sys.setrecursionlimit(50000)
+import prog
+args = [json.loads(x) for x in sys.stdin.read().split("\\n") if x.strip()]
+res = getattr(prog.Solution(), %r)(*args)
+sys.stdout.write(json.dumps(res))
+"""
+def num(x):
+    try: return Decimal(x)
+    except (InvalidOperation, ValueError): return None
+def same_stdout(got, exp):
+    g = [l.strip() for l in got.strip().split("\n")]
+    e = [l.strip() for l in exp.strip().split("\n")]
+    if g == e: return True
+    g, e = got.split(), exp.split()
+    if len(g) != len(e): return False
+    for x, y in zip(g, e):
+        if x == y: continue
+        a, b = num(x), num(y)
+        if a is None or b is None or a != b: return False
+    return True
+if kind == "functional":
+    open("call.py", "w").write(CALL % fn)
+cmd = [sys.executable, "-I", "prog.py"] if kind == "stdin" else [sys.executable, "-I", "-c",
+       "import sys; sys.path.insert(0, '.'); exec(open('call.py').read())"]
+for i, t in enumerate(tests):
+    try:
+        p = subprocess.run(cmd, input=t["input"], capture_output=True, text=True, timeout=limit)
+    except subprocess.TimeoutExpired:
+        print(json.dumps({"passed": False, "why": f"Zeit (Test {i + 1}/{len(tests)})", "done": i})); sys.exit()
+    if p.returncode != 0:
+        err = (p.stderr or "").strip().splitlines()
+        print(json.dumps({"passed": False, "why": f"Test {i + 1}/{len(tests)}: " + (err[-1][:160] if err else f"Exit {p.returncode}"), "done": i})); sys.exit()
+    if kind == "stdin":
+        ok = same_stdout(p.stdout, t["output"])
+    else:
+        try:
+            ok = json.loads(p.stdout) == json.loads(t["output"])
+        except ValueError:
+            ok = False
+    if not ok:
+        print(json.dumps({"passed": False, "why": f"falsche Ausgabe (Test {i + 1}/{len(tests)})", "done": i})); sys.exit()
+print(json.dumps({"passed": True, "why": "", "done": len(tests)}))
+'''
+
+
+def _fetch(url, fn, timeout=600):
+    """Datei einmal nach tools/_cache laden (heruntergeladene Daten sind nur Daten, nie Code)."""
+    if not os.path.exists(fn):
+        os.makedirs(os.path.dirname(fn), exist_ok=True)
+        with urllib.request.urlopen(urllib.request.Request(
+                url, headers={"User-Agent": "llmbenches-stdbench"}), timeout=timeout) as r:
+            data = r.read()
+        open(fn + ".tmp", "wb").write(data)
+        os.replace(fn + ".tmp", fn)
+    return fn
+
+
+def lcb_private_tests(blob):
+    """Die versteckten Tests von LiveCodeBench sind base64(zlib(pickle(json-Text))). Gepickelte Daten aus
+    dem Netz koennten beim Laden Code ausfuehren; dieser Unpickler laedt deshalb keine einzige Klasse und
+    laesst nur Grundtypen durch."""
+    import base64, io, pickle, zlib
+
+    class Plain(pickle.Unpickler):
+        def find_class(self, module, name):
+            raise pickle.UnpicklingError(f"Klasse {module}.{name} im Testdatensatz abgelehnt")
+    try:
+        return json.loads(blob)
+    except ValueError:
+        pass
+    obj = Plain(io.BytesIO(zlib.decompress(base64.b64decode(blob)))).load()
+    return json.loads(obj) if isinstance(obj, str) else obj
+
+
+def load_hard_set(name):
+    if name == "livecodebench":
+        fn = _fetch(LCB_URL, os.path.join(CACHE, "lcb", "test6.jsonl"))
+        out = []
+        for line in open(fn):
+            if not line.strip():
+                continue
+            p = json.loads(line)
+            starter = p.get("starter_code") or ""
+            fmt = LCB_FMT_CALL.format(starter=starter) if starter.strip() else LCB_FMT_STDIN
+            meta = json.loads(p.get("metadata") or "{}")
+            out.append({"bench": name, "id": f"LCB/{p['question_id']}", "kind": "lcb",
+                        "difficulty": p.get("difficulty"), "date": (p.get("contest_date") or "")[:10],
+                        "system": LCB_SYSTEM,
+                        "prompt": f"### Question:\n{p['question_content']}\n\n{fmt}"
+                                  "### Answer: (use the provided format with backticks)\n\n",
+                        "func": meta.get("func_name"), "_raw": p})
+        return out
+    ds = {"aime2026": "aime_2026", "aime2025": "aime_2025"}[name]
+    fn = os.path.join(CACHE, f"{ds}.json")
+    if not os.path.exists(fn):
+        with urllib.request.urlopen(urllib.request.Request(
+                AIME_API.format(ds=ds), headers={"User-Agent": "llmbenches-stdbench"}), timeout=120) as r:
+            rows = [x["row"] for x in json.load(r)["rows"]]
+        json.dump(rows, open(fn, "w"), ensure_ascii=False)
+    return [{"bench": name, "id": f"{name.upper()}/{p['problem_idx']}", "kind": "aime",
+             "answer": int(p["answer"]), "prompt": f"{p['problem']}\n\n{AIME_INSTR}", "system": None}
+            for p in json.load(open(fn))]
+
+
+def lcb_tests(p):
+    raw = p["_raw"]
+    tests = json.loads(raw["public_test_cases"]) + lcb_private_tests(raw["private_test_cases"])
+    kind = tests[0].get("testtype", "stdin") if tests else "stdin"
+    return kind, [{"input": t["input"], "output": t["output"]} for t in tests]
+
+
+def run_lcb(code, p, unsafe):
+    import resource, subprocess, tempfile
+    kind, tests = lcb_tests(p)
+    if kind == "functional" and not p.get("func"):
+        return False, "Aufgabe ohne func_name"
+
+    def limits():
+        resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))
+        resource.setrlimit(resource.RLIMIT_FSIZE, (256 << 20, 256 << 20))
+    with tempfile.TemporaryDirectory(prefix="stdbench-lcb-", dir=CACHE) as d:
+        open(os.path.join(d, "prog.py"), "w").write(LCB_IMPORTS + "\n" + code)
+        json.dump(tests, open(os.path.join(d, "tests.json"), "w"))
+        runner = os.path.join(d, "runner.py")
+        open(runner, "w").write(LCB_RUNNER)
+        cmd = sandbox_cmd(runner, unsafe) + [kind, p.get("func") or "-", str(LCB_TEST_S)]
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, preexec_fn=limits,
+                               timeout=min(LCB_TEST_S * len(tests) + 60, 600))
+        except subprocess.TimeoutExpired:
+            return False, "Zeit (gesamt)"
+        try:
+            res = json.loads((r.stdout or "").strip().splitlines()[-1])
+        except (ValueError, IndexError):
+            err = (r.stderr or "").strip().splitlines()
+            return False, "Runner: " + (err[-1][:160] if err else f"Exit {r.returncode}")
+        return res["passed"], res["why"]
+
+
+def boxed_answer(text):
+    """Inhalt des letzten \\boxed{...} (Klammern gezaehlt), sonst die letzte Zahl im Text."""
+    i = text.rfind("\\boxed")
+    if i >= 0:
+        j = text.find("{", i)
+        if j >= 0:
+            depth, k = 0, j
+            while k < len(text):
+                if text[k] == "{": depth += 1
+                elif text[k] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        inner = text[j + 1:k]
+                        m = re.findall(r"-?\d+", re.sub(r"\{,\}|\\[,!]|,", "", inner))
+                        return int(m[-1]) if m else None
+                k += 1
+    m = re.findall(r"-?\d+", text.replace(",", ""))
+    return int(m[-1]) if m else None
+
+
+def run_hard(a, cl, say, left, t_start, out):
+    """Teil 5: schwere, lang denkende Aufgaben. LiveCodeBench v6 (Wettbewerbsaufgaben Jan-Apr 2025,
+    versteckte Tests, Code in bwrap) und AIME 2026/2025 (Antwort 0-999 in \\boxed{}). Greedy, pass@1,
+    feste mit --seed gemischte Reihenfolge, Sammlungen abwechselnd, je Sammlung hoechstens --hard-limit."""
+    import itertools, shutil
+    names = [x.strip() for x in a.hard_bench.split(",") if x.strip()]
+    bad = [n for n in names if n not in HARD_SETS]
+    if bad:
+        sys.exit(f"unbekannte schwere Sammlung(en) {bad}; bekannt: {list(HARD_SETS)}")
+    if "livecodebench" in names and not a.unsafe_exec and not shutil.which("bwrap"):
+        say("hard: bwrap fehlt, LiveCodeBench wird uebersprungen (--unsafe-exec)")
+        names.remove("livecodebench")
+    sets, total = [], {}
+    for name in names:
+        try:
+            probs = load_hard_set(name)
+        except Exception as e:
+            say(f"hard {name}: nicht ladbar ({type(e).__name__}: {e}), uebersprungen")
+            continue
+        total[name] = len(probs)
+        random.Random(a.seed).shuffle(probs)
+        if a.hard_limit > 0:
+            probs = probs[:a.hard_limit]
+        sets.append(probs)
+    order = [p for grp in itertools.zip_longest(*sets) for p in grp if p is not None]
+    if not order:
+        say("hard: keine Aufgaben"); return
+    t0 = time.time()
+    rows, walls = [], []
+    path = os.path.join(out, f"{a.cfg}.hard.json")
+
+    def save(final):
+        summary = {}
+        for name in [n for n in names if any(r["bench"] == n for r in rows)]:
+            rs = [r for r in rows if r["bench"] == name]
+            k = sum(r["passed"] for r in rs)
+            lo, hi = wilson(k, len(rs))
+            dn = sum(r.get("draft_n") or 0 for r in rs)
+            da = sum(r.get("draft_accepted") or 0 for r in rs)
+            pn = sum(r.get("pred_n") or 0 for r in rs)
+            tp = [r["tps"] for r in rs if r.get("tps")]
+            e = {"passed": k, "n": len(rs), "pass1": round(k / len(rs), 3), "ci95": [lo, hi],
+                 "of": total.get(name), "tps_median": round(st.median(tp), 2) if tp else None,
+                 "acceptance": round(da / dn, 3) if dn else None,
+                 "mean_len": round(pn / (pn - da), 2) if dn and pn > da else None,
+                 "tokens_mean": round(pn / len(rs)), "truncated": sum(1 for r in rs if r.get("truncated"))}
+            diffs = sorted({r["difficulty"] for r in rs if r.get("difficulty")})
+            if diffs:
+                e["by_difficulty"] = {d: [sum(r["passed"] for r in rs if r.get("difficulty") == d),
+                                          sum(1 for r in rs if r.get("difficulty") == d)] for d in diffs}
+            summary[name] = e
+            if final:
+                extra = "".join(f", {d} {v[0]}/{v[1]}" for d, v in e.get("by_difficulty", {}).items())
+                say(f"hard {name}: {k}/{len(rs)} bestanden = {100 * k / len(rs):.1f} % "
+                    f"(95 %-Intervall {100 * lo:.0f}-{100 * hi:.0f} %{extra}; {e['tokens_mean']} Tok im Mittel)")
+        doc = {"version": 1, "model": a.model, "cfg": a.cfg, "benches": names, "seed": a.seed,
+               "code_tokens": a.hard_tokens, "no_think": a.no_think, "effort": a.effort or None,
+               "sandbox": "none" if a.unsafe_exec else "bwrap", "elapsed_s": round(time.time() - t0, 1),
+               "complete": final, "planned": len(order), "summary": summary, "rows": rows}
+        with open(path + ".tmp", "w") as f:
+            json.dump(doc, f, indent=1, ensure_ascii=False)
+        os.replace(path + ".tmp", path)
+
+    say(f"hard: {len(order)} Aufgaben ({', '.join(f'{n} {sum(1 for p in order if p['bench'] == n)}' for n in names)}), "
+        f"max_tokens {a.hard_tokens}")
+    for p in order:
+        progress(a, out, "hard", len(rows), len(order))
+        if (max(walls) if walls else 0.0) > left():
+            break
+        r = cl.chat(p["prompt"], a.hard_tokens, system=p.get("system"))
+        row = {"bench": p["bench"], "id": p["id"]}
+        if p.get("difficulty"):
+            row["difficulty"] = p["difficulty"]
+        if "error" in r:
+            row.update({"passed": False, "error": r["error"]})
+            rows.append(row); say(f"{p['id']}: FEHLER {r['error']}")
+            walls.append(r.get("wall_s", 0)); save(False); continue
+        text = r["content"]
+        from_reasoning = not text.strip()
+        if from_reasoning:
+            text = r["reasoning"]
+        if p["kind"] == "aime":
+            got = boxed_answer(text)
+            passed, why = got == p["answer"], "" if got == p["answer"] else f"Antwort {got}, richtig {p['answer']}"
+        else:
+            passed, why = run_lcb(extract_code(text, "", None), p, a.unsafe_exec)
+        walls.append(r["wall_s"])
+        row.update({"passed": passed, "why": why, "pred_n": r["pred_n"], "wall_s": round(r["wall_s"], 2),
+                    "tps": round(r["tps"], 2), "from_reasoning": from_reasoning,
+                    "truncated": r["pred_n"] >= a.hard_tokens,
+                    "draft_n": r.get("draft_n"), "draft_accepted": r.get("draft_accepted")})
+        if row["truncated"]:
+            row["tail"] = text[-2000:]
+        rows.append(row)
+        say(f"{p['id']}: {'bestanden' if passed else 'nicht bestanden'}"
+            f"{'' if passed else ' (' + why + ')'} [{r['pred_n']} Tok, {r['wall_s']:.1f} s]")
+        save(False)
+    progress(a, out, "hard", len(rows), len(order))
     save(True)
 
 

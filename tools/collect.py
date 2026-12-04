@@ -105,16 +105,37 @@ def code_summary(path):
                        for r in rows if not r.get("passed")]}
 
 
+def merge_hard(code, hard):
+    """<cfg>.hard.json (schwere Aufgaben, gleiches Format wie code.json) an die Coding-Zusammenfassung
+    haengen: index.html zeigt jede Sammlung als eigene Spalte/Zeile, ob HumanEval oder AIME."""
+    if not hard:
+        return code
+    if not code:
+        return {**hard, "hard": list(hard.get("summary", {}))}
+    out = dict(code)
+    out["summary"] = {**code.get("summary", {}), **hard.get("summary", {})}
+    out["benches"] = list(code.get("benches", [])) + list(hard.get("benches", []))
+    out["failed"] = list(code.get("failed", [])) + list(hard.get("failed", []))
+    out["truncated"] = (code.get("truncated") or 0) + (hard.get("truncated") or 0)
+    out["elapsed_s"] = (code.get("elapsed_s") or 0) + (hard.get("elapsed_s") or 0)
+    out["hard"] = list(hard.get("summary", {}))
+    out["hard_tokens"] = hard.get("code_tokens")
+    return out
+
+
 def load_backend(bdir):
     """Ein Backend-Ordner: je Konfiguration eine <cfg>.json, dazu run.log und <cfg>.server.log."""
     vram = vram_from_log(os.path.join(bdir, "run.log"))
     cfgs = {}
     seen = set()
-    longctx, code = {}, {}
+    longctx, code, hard = {}, {}, {}
     for fn in sorted(os.listdir(bdir)):
         if fn.endswith(".progress.json"):
             continue   # Fortschritt fuer den Router-Tab (stdbench), kein Ergebnis
-        if fn.endswith(".code.json"):
+        if fn.endswith(".hard.json"):
+            hard[fn[:-len(".hard.json")]] = code_summary(os.path.join(bdir, fn))
+            seen.add(fn[:-len(".hard.json")])
+        elif fn.endswith(".code.json"):
             code[fn[:-len(".code.json")]] = code_summary(os.path.join(bdir, fn))
             seen.add(fn[:-len(".code.json")])
         elif fn.endswith(".longctx.json"):
@@ -124,6 +145,8 @@ def load_backend(bdir):
             seen.add(fn[:-5])
         elif fn.endswith(".server.log"):
             seen.add(fn[:-len(".server.log")])
+    for cfg in set(code) | set(hard):
+        code[cfg] = merge_hard(code.get(cfg), hard.get(cfg))
     for cfg in sorted(seen):
         jpath = os.path.join(bdir, cfg + ".json")
         logpath = os.path.join(bdir, cfg + ".server.log")
