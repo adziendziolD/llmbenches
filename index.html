@@ -397,6 +397,10 @@ const BENCH_LABELS = { humaneval: 'HumanEval', mbpp: 'MBPP (sanitized)', livecod
   aime2026: 'AIME 2026', aime2025: 'AIME 2025' };
 /* Feste Reihenfolge: erst die leichten Coding-Sammlungen, dann die schweren (stdbench --parts hard) */
 const BENCH_ORDER = ['humaneval', 'mbpp', 'livecodebench', 'aime2026', 'aime2025'];
+function mbppMethod(code) {
+  if (!code.mbpp_extractor) return 'letzter Codeblock';
+  return code.mbpp_extractor === 'prompt-entry-v1' ? 'Funktionsname aus dem Prompt' : code.mbpp_extractor;
+}
 const benchSort = list => [...list].sort((a, b) => ((BENCH_ORDER.indexOf(a) + 1) || 99) - ((BENCH_ORDER.indexOf(b) + 1) || 99) || a.localeCompare(b));
 function codePanel(run, entries) {
   const benches = benchSort(new Set(entries.flatMap(([, , cd]) => Object.keys(cd.summary))));
@@ -406,7 +410,7 @@ function codePanel(run, entries) {
     for (const be of benches) {
       const e = cd.summary[be];
       tr.append(e ? $('td', { class: 'cell', style: `background:${scoreBg(e.pass1)}`,
-          title: `${e.passed} von ${e.n} bestanden (Stichprobe aus ${e.of})`,
+          title: `${e.passed} von ${e.n} bestanden (Stichprobe aus ${e.of})` + (be === 'mbpp' ? ' · ' + mbppMethod(cd) : ''),
           text: `${fmt(e.pass1 * 100, 1)} %` }) : $('td', { class: 'cell skip', text: '–' }));
       tr.append($('td', { class: 'num sub', text: e ? `${e.passed}/${e.n} · ${fmt(e.ci95[0] * 100, 0)}–${fmt(e.ci95[1] * 100, 0)} %` +
         (e.tps_median != null ? ` · ${fmt(e.tps_median, 1)} t/s` : '') +
@@ -609,6 +613,9 @@ function renderCompare() {
       $('td', { class: 'l sub sep', colspan: 6, text: `Laufzeit des Coding-Teils: A ${ca.elapsed_s != null ? Math.round(ca.elapsed_s) + ' s' : '–'}, ` +
         `B ${cb.elapsed_s != null ? Math.round(cb.elapsed_s) + ' s' : '–'}` })]));
     app.append($('h2', { text: 'Coding und schwere Aufgaben' }));
+    if (ca.summary.mbpp && cb.summary.mbpp && ca.mbpp_extractor !== cb.mbpp_extractor) {
+      app.append($('p', { text: `MBPP wurde unterschiedlich ausgewertet. A verwendet „${mbppMethod(ca)}“, B „${mbppMethod(cb)}“. Das kann die Punktedifferenz beeinflussen.` }));
+    }
     app.append(table([$('th', { class: 'l', text: 'Sammlung' }), ...thAB('pass@1'), ...thAB('bestanden'), ...thAB('Decode t/s')], r));
 
     /* Aufgaben, die nur eine Seite besteht: nur bei gleicher Stichprobe sinnvoll */
@@ -651,7 +658,8 @@ function stdOverview() {
       scoreTd(lc?.overall, lc ? `Abruf-Score ueber ${lc.n_scored} Aufgaben, bis ${kTok(maxLen)}` : ''),
       $('td', { class: 'num sub', text: maxLen ? kTok(maxLen) : '–' }),
       ...benches.map(be => sm[be] ? scoreTd(sm[be].pass1,
-        `${sm[be].passed} von ${sm[be].n} bestanden (Sammlung: ${sm[be].of}), 95 %: ${fmt(sm[be].ci95[0] * 100, 0)}–${fmt(sm[be].ci95[1] * 100, 0)} %`)
+        `${sm[be].passed} von ${sm[be].n} bestanden (Sammlung: ${sm[be].of}), 95 %: ${fmt(sm[be].ci95[0] * 100, 0)}–${fmt(sm[be].ci95[1] * 100, 0)} %` +
+        (be === 'mbpp' ? ' · ' + mbppMethod(x.e.code) : ''))
         : scoreTd(null)),
     ]);
     tr.onclick = () => {

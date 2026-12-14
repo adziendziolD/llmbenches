@@ -95,9 +95,11 @@ def longctx_summary(path):
 
 def code_summary(path):
     """<cfg>.code.json von tools/stdbench.py: pass@1 je Coding-Benchmark."""
-    doc = json.load(open(path))
+    with open(path) as f:
+        doc = json.load(f)
     rows = doc.get("rows", [])
     return {"summary": doc.get("summary", {}), "benches": doc.get("benches", []),
+            **({"mbpp_extractor": doc["mbpp_extractor"]} if "mbpp_extractor" in doc else {}),
             "elapsed_s": doc.get("elapsed_s"), "code_tokens": doc.get("code_tokens"),
             "no_think": doc.get("no_think"), "sandbox": doc.get("sandbox"),
             "truncated": sum(1 for r in rows if r.get("truncated")),

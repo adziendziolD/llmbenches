@@ -598,6 +598,22 @@ EVALPLUS_INSTR = ("Please provide a self-contained Python script that solves the
                   "markdown code block:")
 
 
+def mbpp_entry(tests):
+    """Gesuchte Funktion aus den Beispielaufrufen im Prompt, vor der Generierung."""
+    import ast, builtins
+    try:
+        tree = ast.parse(tests)
+    except SyntaxError:
+        return None
+    names = {node.func.id for node in ast.walk(tree)
+             if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)}
+    # Ein einzelnes sum(...) kann die gesuchte Funktion sein. Bei mehreren
+    # Namen sind Aufrufe wie sorted(f(...)) oft nur Hilfen zum Vergleichen.
+    if len(names) > 1:
+        names.difference_update(vars(builtins))
+    return next(iter(names)) if len(names) == 1 else None
+
+
 def load_code_set(name):
     import gzip
     os.makedirs(CACHE, exist_ok=True)
@@ -612,7 +628,8 @@ def load_code_set(name):
         return [{"bench": name, "id": p["task_id"], "entry": p["entry_point"], "stub": p["prompt"],
                  "prompt": f"{EVALPLUS_INSTR}\n```python\n{p['prompt'].strip()}\n```",
                  "test": p["test"] + f"\n\ncheck({p['entry_point']})\n"} for p in probs]
-    probs = json.load(open(fn))
+    with open(fn) as f:
+        probs = json.load(f)
     out = []
     for p in probs:
         tests = "\n".join(p["test_list"])
@@ -620,7 +637,7 @@ def load_code_set(name):
         text = (f"You are an expert Python programmer, and here is your task: {p['prompt']} "
                 f"Your code should pass these tests:\n\n{tests}\n\n"
                 "Answer with the complete Python code in one markdown code block.")
-        out.append({"bench": name, "id": f"Mbpp/{p['task_id']}", "entry": None, "stub": "",
+        out.append({"bench": name, "id": f"Mbpp/{p['task_id']}", "entry": mbpp_entry(tests), "stub": "",
                     "prompt": text,
                     "test": "\n".join(p.get("test_imports") or []) + "\n\n" + tests + "\n"})
     return out
@@ -692,11 +709,12 @@ def run_code(a, cl, say, left, t_start, out):
     if not a.unsafe_exec and not shutil.which("bwrap"):
         say("code: bwrap fehlt, erzeugter Code wird nicht ungeschuetzt ausgefuehrt (--unsafe-exec)")
         return
-    sets = []
+    sets, sizes = [], {}
     for name in [x.strip() for x in a.code_bench.split(",") if x.strip()]:
         if name not in CODE_SETS:
             sys.exit(f"unbekannter Coding-Benchmark {name}; bekannt: {list(CODE_SETS)}")
         probs = load_code_set(name)
+        sizes[name] = len(probs)
         random.Random(a.seed).shuffle(probs)
         if a.code_limit > 0:
             probs = probs[:a.code_limit]
@@ -723,18 +741,20 @@ def run_code(a, cl, say, left, t_start, out):
             pn = sum(r.get("pred_n") or 0 for r in rs)
             tp = [r["tps"] for r in rs if r.get("tps")]
             summary[name] = {"passed": k, "n": len(rs), "pass1": round(k / len(rs), 3), "ci95": [lo, hi],
-                             "of": len(load_code_set(name)),
+                             "of": sizes[name],
                              "tps_median": round(st.median(tp), 2) if tp else None,
                              "acceptance": round(da / dn, 3) if dn else None,
                              "mean_len": round(pn / (pn - da), 2) if dn and pn > da else None}
             if final:
                 say(f"code {name}: {k}/{len(rs)} bestanden = {100 * k / len(rs):.1f} % "
                     f"(95 %-Intervall {100 * lo:.0f}-{100 * hi:.0f} %)")
-        doc = {"version": 1, "model": a.model, "cfg": a.cfg, "benches": a.code_bench.split(","),
+        doc = {"version": 1, "model": a.model, "cfg": a.cfg, "benches": list(sizes),
                "seed": a.seed, "code_tokens": a.code_tokens, "no_think": a.no_think,
                "sandbox": "none" if a.unsafe_exec else "bwrap",
                "elapsed_s": round(time.time() - t0, 1), "complete": final, "planned": len(order),
                "summary": summary, "rows": rows}
+        if "mbpp" in doc["benches"]:
+            doc["mbpp_extractor"] = "prompt-entry-v1"
         tmp = path + ".tmp"
         with open(tmp, "w") as f:
             json.dump(doc, f, indent=1, ensure_ascii=False)

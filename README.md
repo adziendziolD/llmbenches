@@ -106,6 +106,13 @@ llm-router) in drei Teilen und schreibt direkt in einen Laufordner:
    System, ausgeblendetem `/home` und Speicher-/CPU-Grenzen. Alle Musterloesungen beider
    Sammlungen bestehen den Rahmen (geprueft 2026-11-24).
 
+   Bei MBPP gibt der Funktionsname aus den sichtbaren Beispielaufrufen vor, welcher Codeblock
+   getestet wird. Der letzte Block mit dieser Definition zaehlt, auch wenn danach noch Ausgaben
+   oder einzelne Tests stehen. Ist der Name mehrdeutig oder fehlt die Definition, bleibt es beim
+   letzten Codeblock. Pro Aufgabe wird genau eine Loesung getestet. Neue Ergebnisse tragen in
+   `<cfg>.code.json` die Kennzeichnung `mbpp_extractor: prompt-entry-v1`. Der Vergleich weist
+   auf unterschiedliche Verfahren hin. Fruehere Laeufe werden nicht neu bewertet.
+
 Teil 2 und 3 landen in `<cfg>.longctx.json`, Teil 4 in `<cfg>.code.json`; die Seite zeigt sie im Abschnitt "Langer Kontext" als
 Tabelle und als farbiges Raster Aufgabe x Laenge.
 
