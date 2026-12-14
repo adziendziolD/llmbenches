@@ -1,4 +1,5 @@
 """Regressionstests ohne Modell und ohne Ausführung des generierten Codes."""
+import hashlib
 import json
 import tempfile
 import unittest
@@ -87,6 +88,10 @@ class MbppExtraction(unittest.TestCase):
             self.assertFalse(unsafe)
             self.assertTrue(program.startswith(self.body))
             self.assertNotIn("All tests passed!", program)
+            row = json.loads(path.read_text())["rows"][0]
+            self.assertEqual(row["answer_sha256"],
+                             hashlib.sha256(client.chat.return_value["content"].encode()).hexdigest())
+            self.assertEqual(row["code_sha256"], hashlib.sha256((self.body + "\n").encode()).hexdigest())
             result = collect.code_summary(path)
             self.assertEqual(result["summary"]["mbpp"]["of"], 2)
             self.assertEqual(result["mbpp_extractor"], "prompt-entry-v1")

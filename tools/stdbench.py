@@ -705,7 +705,7 @@ def wilson(k, n, z=1.96):
 def run_code(a, cl, say, left, t_start, out):
     """Teil 4: Coding. Aufgaben aus HumanEval und MBPP in fester, mit --seed gemischter Reihenfolge,
     abwechselnd gezogen; so viele, wie ins Restbudget passen. pass@1, greedy."""
-    import shutil
+    import hashlib, shutil
     if not a.unsafe_exec and not shutil.which("bwrap"):
         say("code: bwrap fehlt, erzeugter Code wird nicht ungeschuetzt ausgefuehrt (--unsafe-exec)")
         return
@@ -780,6 +780,8 @@ def run_code(a, cl, say, left, t_start, out):
         walls.append(r["wall_s"])
         row.update({"passed": passed, "why": why, "pred_n": r["pred_n"], "wall_s": round(r["wall_s"], 2),
                     "tps": round(r["tps"], 2), "from_reasoning": from_reasoning,
+                    "answer_sha256": hashlib.sha256(text.encode()).hexdigest(),
+                    "code_sha256": hashlib.sha256(code.encode()).hexdigest(),
                     "truncated": r["pred_n"] >= a.code_tokens,
                     "draft_n": r.get("draft_n"), "draft_accepted": r.get("draft_accepted")})
         if row["truncated"]:

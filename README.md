@@ -113,6 +113,11 @@ llm-router) in drei Teilen und schreibt direkt in einen Laufordner:
    `<cfg>.code.json` die Kennzeichnung `mbpp_extractor: prompt-entry-v1`. Der Vergleich weist
    auf unterschiedliche Verfahren hin. Fruehere Laeufe werden nicht neu bewertet.
 
+   Fuer Wiederholungen enthaelt jede vollstaendig ausgewertete Coding-Antwort zwei SHA-256-Werte.
+   `answer_sha256` gilt fuer den Text vor der Blockauswahl (bei `from_reasoning` fuer den
+   verwendeten Denktext), `code_sha256` fuer den extrahierten Code vor dem Anhaengen der Tests.
+   Beide verwenden UTF-8 ohne Normalisierung. Gleiche Tokenzahlen allein belegen keine Textgleichheit.
+
 Teil 2 und 3 landen in `<cfg>.longctx.json`, Teil 4 in `<cfg>.code.json`; die Seite zeigt sie im Abschnitt "Langer Kontext" als
 Tabelle und als farbiges Raster Aufgabe x Laenge.
 
