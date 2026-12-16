@@ -153,12 +153,12 @@ td.cell.skip { color: var(--muted); font-weight: 400; font-style: italic; }
 .cmp-pick select { width: 100%; }
 .tagA, .tagB { display: inline-block; min-width: 20px; text-align: center; border-radius: 4px; padding: 0 5px;
   font-weight: 700; color: #fff; font-size: 12.5px; }
-.tagA { background: var(--c1); } .tagB { background: var(--c2); }
 td.good { color: var(--accent); font-weight: 600; } td.bad { color: var(--warn); font-weight: 600; }
 td.diffv { font-weight: 600; }
 tr.diffrow td:first-child { border-left: 3px solid var(--c3); }
 th.sep, td.sep { border-left: 1px solid var(--line); }
 .lc-score { font-size: 20px; font-weight: 700; color: var(--accent); }
+.paired { grid-template-columns: repeat(auto-fit, minmax(min(420px,100%), 1fr)); margin-top: 14px; }
 .grid .panel, .grid pre, .grid details { min-width: 0; }
 .scroll { max-width: 100%; }
 .tagA { background: #355d93; }

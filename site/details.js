@@ -144,6 +144,9 @@ function renderCompare() {
       $('td', { class: 'num sep', text: la.overall != null ? fmt(la.overall * 100, 1) : '–' }),
       tdn(lb.overall != null ? lb.overall * 100 : null, 1), dcell(la.overall, lb.overall, { pp: true })]));
     app.append($('h2', { text: 'Langer Kontext' }));
+    if (JSON.stringify(la.lengths) !== JSON.stringify(lb.lengths) || la.n_scored !== lb.n_scored) {
+      app.append($('p', { class: 'note', text: 'Die Testumfänge unterscheiden sich. Für einen direkten Vergleich eignen sich die gemeinsam getesteten Längen.' }));
+    }
     app.append(table([$('th', { class: 'l', text: 'Länge' }), ...thAB('Prefill t/s'), ...thAB('Zeit bis 1. Token'),
       ...thAB('Decode t/s'), ...thAB('Abruf')], r));
     const chart = (title, f, unit, dec) => $('div', { class: 'panel' }, [$('h3', { text: title }),
@@ -151,7 +154,7 @@ function renderCompare() {
         { value: ok(sa[L]) ? f(sa[L]) : null, color: 'var(--c1)' },
         { value: ok(sb[L]) ? f(sb[L]) : null, color: 'var(--c2)' }] })), { unit, dec }),
       legend([{ label: 'A', color: 'var(--c1)' }, { label: 'B', color: 'var(--c2)' }])]);
-    app.append($('div', { class: 'grid', style: 'grid-template-columns:repeat(auto-fit,minmax(420px,1fr));margin-top:14px' }, [
+    app.append($('div', { class: 'grid paired' }, [
       chart('Prefill (t/s)', r => r.prompt_tps, '', 0), chart('Decode (t/s)', r => r.tps, '', 1)]));
   }
 

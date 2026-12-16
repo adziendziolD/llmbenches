@@ -30,7 +30,7 @@ function barChart(groups, { unit = '', ref = null, refLabel = '', dec = null } =
   const vals = groups.flatMap(g => g.bars.flatMap(b => [b.hi ?? b.value, b.value])).filter(v => v != null);
   const max = Math.max(...vals, ref ?? 0) * 1.16 || 1;
   const y = v => padT + (H - padT - padB) * (1 - v / max);
-  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img' });
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Messwerte nach Konfiguration' });
 
   // Gitter
   // grosse Werte (Prefill in t/s) mit runder Schrittweite, sonst wie bisher
@@ -98,10 +98,10 @@ function scatterChart(series) {
   const W = 1000, padL = 54, padR = 16, padT = 16, padB = 52, H = 300;
   const all = series.flatMap(s => s.values);
   if (!all.length) return $('div', { class: 'empty', text: 'keine Einzelwerte' });
-  const max = Math.max(...all) * 1.1, min = Math.min(...all) * .88;
+  const max = Math.max(...all) * 1.1 || 1, min = Math.min(...all) * .88;
   const y = v => padT + (H - padT - padB) * (1 - (v - min) / (max - min));
-  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img' });
-  const step = (max - min) > 25 ? 10 : 5;
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Verteilung der einzelnen Messwerte' });
+  const step = Math.max(1, Math.ceil((max - min) / 8));
   for (let v = Math.ceil(min / step) * step; v <= max; v += step) {
     svg.append(svgEl('line', { x1: padL, x2: W - padR, y1: y(v), y2: y(v), stroke: 'var(--line)' }));
     const t = svgEl('text', { x: padL - 8, y: y(v) + 4, 'text-anchor': 'end', fill: 'var(--muted)', 'font-size': 12 });
