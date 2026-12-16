@@ -4,7 +4,14 @@
 Aufruf: python3 tools/collect.py
 Danach zeigt index.html den neuen Stand, auch per Doppelklick ohne Webserver.
 """
-import json, os, re, statistics as st, sys, datetime
+import datetime
+import json
+import math
+import os
+import re
+import statistics as st
+import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUNS = os.path.join(ROOT, "runs")
@@ -15,7 +22,7 @@ def vram_from_log(path):
     out = {}
     if not os.path.exists(path):
         return out
-    for line in open(path, errors="replace"):
+    for line in read_log(path):
         m = re.search(r"###\s+(\S+):\s+bereit,\s+VRAM\s+([\d,.]+)\s*GiB", line)
         if m:
             out[m.group(1)] = float(m.group(2).replace(",", "."))
@@ -26,7 +33,7 @@ def error_from_log(path):
     """Letzte echte Fehlerzeile eines gescheiterten Serverstarts."""
     if not os.path.exists(path):
         return None
-    errs = [l.strip() for l in open(path, errors="replace") if re.search(r"\sE\s|error|failed", l, re.I)]
+    errs = [l.strip() for l in read_log(path) if re.search(r"\sE\s|error|failed", l, re.I)]
     ignore = ("draft head without its own", "failed to measure the memory")
     errs = [e for e in errs if not any(i in e for i in ignore)]
     if not errs:
@@ -39,20 +46,21 @@ def error_from_log(path):
 
 
 def stats(values):
+    median = st.median(values)
     return {
         "n": len(values),
         "min": round(min(values), 2),
-        "median": round(st.median(values), 2),
+        "median": round(median, 2),
         "max": round(max(values), 2),
         "mean": round(st.fmean(values), 2),
-        "spread_pct": round((max(values) - min(values)) / st.median(values) * 100, 1),
+        "spread_pct": round((max(values) - min(values)) / median * 100, 1) if median else None,
         "values": [round(v, 2) for v in values],
     }
 
 
 def longctx_summary(path):
     """<cfg>.longctx.json von tools/stdbench.py: Kontext-Skalierung und Abrufaufgaben, verdichtet."""
-    doc = json.load(open(path))
+    doc = read_json(path)
     rows = doc.get("rows", [])
     scaling = sorted(({**{k: r.get(k) for k in ("target", "prompt_n", "prompt_tps", "ttft_ms", "tps",
                                                  "error", "skipped")},
@@ -81,9 +89,9 @@ def longctx_summary(path):
                     for L, xs in by_len.items()}
     by_len = {}
     for L in doc.get("lengths", []):
-        sc = [r["score"] for r in rows if r["kind"] == "niah" and r["target"] == L and "score" in r]
+        sc = [r["score"] for r in rows if r["kind"] == "niah" and r["target"] == L and r.get("score") is not None]
         by_len[str(L)] = round(st.fmean(sc), 3) if sc else None
-    allsc = [r["score"] for r in rows if "score" in r]
+    allsc = [r["score"] for r in rows if r["kind"] == "niah" and r.get("score") is not None]
     return {"lengths": doc.get("lengths", []), "tasks_order": doc.get("tasks", list(tasks)),
             "scaling": scaling, "tasks": tasks, "by_length": by_len,
             "overall": round(st.fmean(allsc), 3) if allsc else None,
@@ -95,8 +103,7 @@ def longctx_summary(path):
 
 def code_summary(path):
     """<cfg>.code.json von tools/stdbench.py: pass@1 je Coding-Benchmark."""
-    with open(path) as f:
-        doc = json.load(f)
+    doc = read_json(path)
     rows = doc.get("rows", [])
     return {"summary": doc.get("summary", {}), "benches": doc.get("benches", []),
             **({"mbpp_extractor": doc["mbpp_extractor"]} if "mbpp_extractor" in doc else {}),
@@ -125,70 +132,124 @@ def merge_hard(code, hard):
     return out
 
 
+def read_json(path):
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def read_log(path):
+    with open(path, encoding="utf-8", errors="replace") as handle:
+        yield from handle
+
+
+def measurement(rows):
+    """Reject partial series instead of silently publishing a biased median."""
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("Keine Durchsatzmessungen")
+    grouped = {}
+    for i, row in enumerate(rows, start=1):
+        if not isinstance(row, dict) or not isinstance(row.get("prompt"), str) or not row["prompt"]:
+            raise ValueError(f"Ungültiger Prompt in Zeile {i}")
+        for field in ("tps", "pred_n", "prompt_tps", "draft_n", "draft_accepted"):
+            value = row.get(field)
+            if value is None and field not in ("tps", "pred_n"):
+                continue
+            if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+                raise ValueError(f"Ungültiges Feld {field} in Zeile {i}")
+        grouped.setdefault(row["prompt"], []).append(row)
+    prompts, values = {}, []
+    for pid, group in sorted(grouped.items()):
+        values.extend(r["tps"] for r in group)
+        entry = series_stats(group, [r["tps"] for r in group])
+        entry["pred_n"] = int(st.median(r["pred_n"] for r in group))
+        # A fully cached prompt has no prefill rate (reported as zero).
+        rates = [r["prompt_tps"] for r in group if r.get("prompt_tps")]
+        entry["prompt_tps"] = round(st.median(rates), 1) if rates else None
+        prompts[pid] = entry
+    return {"status": "ok", "prompts": prompts, "overall": series_stats(rows, values)}
+
+
+def series_stats(rows, values):
+    drafted = sum(r.get("draft_n") or 0 for r in rows)
+    accepted = sum(r.get("draft_accepted") or 0 for r in rows)
+    predicted = sum(r["pred_n"] for r in rows)
+    entry = stats(values)
+    entry["acceptance"] = round(accepted / drafted * 100, 1) if drafted else None
+    entry["mean_len"] = round(predicted / (predicted - accepted), 2) if drafted and predicted > accepted else None
+    return entry
+
+
 def load_backend(bdir):
-    """Ein Backend-Ordner: je Konfiguration eine <cfg>.json, dazu run.log und <cfg>.server.log."""
+    """Read throughput and optional suites independently for each configuration."""
     vram = vram_from_log(os.path.join(bdir, "run.log"))
+    files = {}
+    readers = {".hard.json": code_summary, ".code.json": code_summary,
+               ".longctx.json": longctx_summary, ".json": read_json, ".server.log": None}
+    for name in sorted(os.listdir(bdir)):
+        if name.endswith(".progress.json"):
+            continue
+        for suffix in readers:
+            if name.endswith(suffix):
+                files.setdefault(name[:-len(suffix)], {})[suffix] = os.path.join(bdir, name)
+                break
+
     cfgs = {}
-    seen = set()
-    longctx, code, hard = {}, {}, {}
-    for fn in sorted(os.listdir(bdir)):
-        if fn.endswith(".progress.json"):
-            continue   # Fortschritt fuer den Router-Tab (stdbench), kein Ergebnis
-        if fn.endswith(".hard.json"):
-            hard[fn[:-len(".hard.json")]] = code_summary(os.path.join(bdir, fn))
-            seen.add(fn[:-len(".hard.json")])
-        elif fn.endswith(".code.json"):
-            code[fn[:-len(".code.json")]] = code_summary(os.path.join(bdir, fn))
-            seen.add(fn[:-len(".code.json")])
-        elif fn.endswith(".longctx.json"):
-            longctx[fn[:-len(".longctx.json")]] = longctx_summary(os.path.join(bdir, fn))
-            seen.add(fn[:-len(".longctx.json")])
-        elif fn.endswith(".json"):
-            seen.add(fn[:-5])
-        elif fn.endswith(".server.log"):
-            seen.add(fn[:-len(".server.log")])
-    for cfg in set(code) | set(hard):
-        code[cfg] = merge_hard(code.get(cfg), hard.get(cfg))
-    for cfg in sorted(seen):
-        jpath = os.path.join(bdir, cfg + ".json")
-        logpath = os.path.join(bdir, cfg + ".server.log")
-        if not os.path.exists(jpath) and (cfg in longctx or cfg in code):
-            # nur Zusatztests von stdbench (Langkontext, Coding), keine Durchsatzmessung
-            cfgs[cfg] = {"status": "ctxonly", "vram_gib": vram.get(cfg)}
-            if cfg in longctx: cfgs[cfg]["longctx"] = longctx[cfg]
-            if cfg in code: cfgs[cfg]["code"] = code[cfg]
-            continue
-        if not os.path.exists(jpath):
-            cfgs[cfg] = {"status": "failed", "error": error_from_log(logpath) or "kein Ergebnis",
-                         "vram_gib": vram.get(cfg)}
-            continue
-        rows = json.load(open(jpath))
-        prompts, all_v = {}, []
-        tot_dn = tot_da = tot_pn = 0
-        for pid in sorted({r["prompt"] for r in rows}):
-            rs = [r for r in rows if r["prompt"] == pid]
-            vals = [r["tps"] for r in rs]
-            all_v += vals
-            dn = sum(r.get("draft_n") or 0 for r in rs)
-            da = sum(r.get("draft_accepted") or 0 for r in rs)
-            pn = sum(r["pred_n"] for r in rs)
-            tot_dn += dn; tot_da += da; tot_pn += pn
-            e = stats(vals)
-            e["acceptance"] = round(da / dn * 100, 1) if dn else None
-            e["mean_len"] = round(pn / (pn - da), 2) if dn and pn > da else None
-            e["pred_n"] = int(st.median([r["pred_n"] for r in rs]))
-            e["prompt_tps"] = round(st.median([r["prompt_tps"] for r in rs if r.get("prompt_tps")]), 1) \
-                if any(r.get("prompt_tps") for r in rs) else None
-            prompts[pid] = e
-        overall = stats(all_v)
-        overall["acceptance"] = round(tot_da / tot_dn * 100, 1) if tot_dn else None
-        overall["mean_len"] = round(tot_pn / (tot_pn - tot_da), 2) if tot_dn and tot_pn > tot_da else None
-        cfgs[cfg] = {"status": "ok", "vram_gib": vram.get(cfg), "prompts": prompts, "overall": overall}
-        if cfg in longctx:
-            cfgs[cfg]["longctx"] = longctx[cfg]
-        if cfg in code:
-            cfgs[cfg]["code"] = code[cfg]
+    for cfg, paths in sorted(files.items()):
+        entry = {"vram_gib": vram.get(cfg)}
+        extra = {}
+        errors = []
+        for suffix, path in paths.items():
+            read = readers[suffix]
+            if read is None:
+                continue
+            try:
+                if suffix == ".json":
+                    entry.update(measurement(read(path)))
+                else:
+                    extra[suffix] = read(path)
+            except (ValueError, KeyError, TypeError) as exc:
+                errors.append(f"{os.path.basename(path)} – {exc}")
+                print(f"{bdir}/{cfg}: {errors[-1]}", file=sys.stderr)
+        code = merge_hard(extra.get(".code.json"), extra.get(".hard.json"))
+        if code:
+            entry["code"] = code
+        if ".longctx.json" in extra:
+            entry["longctx"] = extra[".longctx.json"]
+        if "status" not in entry:
+            if "longctx" in entry or "code" in entry:
+                entry["status"] = "ctxonly"
+            else:
+                entry["status"] = "failed"
+                if ".server.log" in paths:
+                    message = error_from_log(paths[".server.log"])
+                    if message:
+                        errors.append(message)
+                if not errors:
+                    errors.append("Kein Ergebnis")
+        if errors:
+            entry["error"] = " · ".join(errors)
+        cfgs[cfg] = entry
     return cfgs
+
+
+def run_time(run):
+    stamp = run.get("timestamp") or run.get("date")
+    if not stamp:
+        return datetime.datetime.min.replace(tzinfo=datetime.timezone.utc)
+    dt = datetime.datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+    return dt if dt.tzinfo else dt.replace(tzinfo=datetime.timezone.utc)
+
+
+def write_data(data):
+    """Serialize once and replace each file only after both writes succeed."""
+    payload = json.dumps(data, indent=1, ensure_ascii=False, allow_nan=False)
+    js = "// erzeugt von tools/collect.py, nicht von Hand aendern\nwindow.BENCH_DATA = " + payload + ";\n"
+    with tempfile.TemporaryDirectory(dir=ROOT) as temp:
+        for name, content in (("data.js", js), ("data.json", payload)):
+            with open(os.path.join(temp, name), "w", encoding="utf-8") as handle:
+                handle.write(content)
+        for name in ("data.js", "data.json"):
+            os.replace(os.path.join(temp, name), os.path.join(ROOT, name))
 
 
 def main():
@@ -200,7 +261,7 @@ def main():
         mpath = os.path.join(rdir, "meta.json")
         if not os.path.isdir(rdir) or not os.path.exists(mpath):
             continue
-        meta = json.load(open(mpath))
+        meta = read_json(mpath)
         meta.setdefault("id", rid)
         results = {}
         for b in sorted(os.listdir(rdir)):
@@ -234,17 +295,11 @@ def main():
                     .isoformat(timespec="minutes")
         runs.append(meta)
     # Neueste Messreihe zuerst (der Ordnername kennt nur das Datum, nicht die Uhrzeit)
-    runs.sort(key=lambda r: r.get("timestamp") or r.get("date") or "", reverse=True)
+    runs.sort(key=run_time, reverse=True)
 
     data = {"generated": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
             "runs": runs}
-    with open(os.path.join(ROOT, "data.json"), "w") as f:
-        json.dump(data, f, indent=1, ensure_ascii=False)
-    with open(os.path.join(ROOT, "data.js"), "w") as f:
-        f.write("// erzeugt von tools/collect.py, nicht von Hand aendern\n")
-        f.write("window.BENCH_DATA = ")
-        json.dump(data, f, indent=1, ensure_ascii=False)
-        f.write(";\n")
+    write_data(data)
     nb = sum(len(r["results"]) for r in runs)
     nc = sum(len(c) for r in runs for c in r["results"].values())
     print(f"{len(runs)} Lauf/Laeufe, {nb} Backends, {nc} Konfigurationen -> data.json, data.js")

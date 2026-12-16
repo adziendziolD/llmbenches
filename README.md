@@ -18,11 +18,21 @@ python3 tools/collect.py     # Ergebnisse einsammeln
 xdg-open index.html          # oder die Datei doppelklicken
 ```
 
-`index.html` braucht keinen Webserver und laedt nichts aus dem Netz. Wer mag, kann trotzdem
-einen starten, dann holt die Seite Aenderungen an `data.json` ohne Neuladen nach:
+Die Übersicht zeigt je Modell die jüngste Messung der gewählten Kennzahl.
+In der Tabelle stehen auch ältere Tests. Ein Klick auf einen Balken öffnet die Kennzahlen
+des Modells, der Link darunter führt zu Rohwerten und Methodik. Die Ansicht „Messläufe“
+enthält auch Experimente, gescheiterte Konfigurationen und reine Notizen.
+A/B-Links lassen sich mit der Auswahl und den Filtern teilen.
 
-```
-python3 -m http.server 8777   # dann http://127.0.0.1:8777/
+Lokal lädt die Seite `data.js` neben `index.html`. Auf GitHub Pages wird nur `data.json`
+angefordert. Bei einem Ladefehler dient `data.js` als Ersatz. Alle Skripte und Stile in
+`site/` laufen ohne Build-Schritt. Für die automatisierten Oberflächentests wird jsdom benötigt.
+
+```sh
+python3 -m unittest discover -s tools -p 'test*.py'
+deps=$(mktemp -d)
+npm install --prefix "$deps" --no-save jsdom@26.1.0
+NODE_PATH="$deps/node_modules" node --test tests/dashboard.test.cjs
 ```
 
 ## Einen Lauf hinzufuegen
@@ -55,8 +65,7 @@ Eine Messdatei ist eine Liste von Einzelmessungen:
 `draft_n` und `draft_accepted` duerfen fehlen, dann entfaellt die Akzeptanzrate.
 
 Die Seite waehlt den Lauf per Adresszeile vor: `index.html#run=<id>` (die Lauf-ID ist der
-Ordnername), optional `&scope=<prompt>` fuer die Ansicht eines einzelnen Prompts. Im Dropdown steht
-Datum und Uhrzeit des Laufs: `timestamp` aus der `meta.json`. Fehlt er, nimmt `collect.py` den
+Ordnername), optional `&scope=<prompt>` fuer die Ansicht eines einzelnen Prompts. Die Sortierung berücksichtigt die Zeitzone aus `timestamp` aus der `meta.json`. Fehlt er, nimmt `collect.py` den
 fruehsten Zeitpunkt, an dem ein Ergebnis geschrieben wurde. Diese Dateizeit ist nach einem Checkout
 nicht verlaesslich, deshalb den Wert fuer einen neuen Lauf in die `meta.json` eintragen. Neueste Laeufe stehen oben.
 
