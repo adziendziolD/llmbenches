@@ -1,7 +1,1056 @@
 // erzeugt von tools/collect.py, nicht von Hand aendern
 window.BENCH_DATA = {
- "generated": "2026-12-14T07:56:23+01:00",
+ "generated": "2026-12-17T19:32:02+01:00",
  "runs": [
+  {
+   "id": "2026-12-17-stdbench-deepseek-v4.1-flash-1214-2",
+   "title": "stdbench: deepseek-v4.1-flash-1214",
+   "date": "2026-12-17",
+   "timestamp": "2026-12-17T17:44+01:00",
+   "question": "Standardtest (stdbench) fuer deepseek-v4.1-flash-1214, gestartet im Router-Tab Benchmark.",
+   "model": {
+    "Modell": "deepseek-v4.1-flash-1214",
+    "Engine": "radiance"
+   },
+   "method": {
+    "Werkzeug": "tools/stdbench.py ueber den llm-router (Admin-Key, Port des Routers)",
+    "Teile": "speed,ctx,code",
+    "Langkontext": "4096,16384,32768,65536,131072",
+    "Coding max_tokens": "32768",
+    "Zeitlimit": "ohne",
+    "Thinking": "an"
+   },
+   "cmdline": "python3 tools/stdbench.py --run runs/2026-12-17-stdbench-deepseek-v4.1-flash-1214-2 --backend radiance --cfg stdbench --parts speed,ctx,code --lengths 4096,16384,32768,65536,131072 --budget 0 --code-tokens 32768 --code-limit 100 --tasks core --url http://127.0.0.1:8951 --model deepseek-v4.1-flash-1214",
+   "backends": {
+    "radiance": {
+     "label": "deepseek-v4.1-flash-1214",
+     "detail": "ueber den llm-router"
+    }
+   },
+   "results": {
+    "radiance": {
+     "stdbench": {
+      "vram_gib": null,
+      "status": "ok",
+      "prompts": {
+       "code": {
+        "n": 3,
+        "min": 49.67,
+        "median": 66.54,
+        "max": 67.43,
+        "mean": 61.22,
+        "spread_pct": 26.7,
+        "values": [
+         49.67,
+         66.54,
+         67.43
+        ],
+        "acceptance": 52.5,
+        "mean_len": 3.17,
+        "pred_n": 256,
+        "prompt_tps": 75.4,
+        "speedup": null
+       },
+       "prosa": {
+        "n": 3,
+        "min": 40.75,
+        "median": 54.59,
+        "max": 58.65,
+        "mean": 51.33,
+        "spread_pct": 32.8,
+        "values": [
+         40.75,
+         54.59,
+         58.65
+        ],
+        "acceptance": 38.9,
+        "mean_len": 2.24,
+        "pred_n": 256,
+        "prompt_tps": 74.9,
+        "speedup": null
+       },
+       "reasoning": {
+        "n": 3,
+        "min": 54.22,
+        "median": 68.32,
+        "max": 71.74,
+        "mean": 64.76,
+        "spread_pct": 25.6,
+        "values": [
+         54.22,
+         68.32,
+         71.74
+        ],
+        "acceptance": 56.8,
+        "mean_len": 2.75,
+        "pred_n": 256,
+        "prompt_tps": 96.5,
+        "speedup": null
+       }
+      },
+      "overall": {
+       "n": 9,
+       "min": 40.75,
+       "median": 58.65,
+       "max": 71.74,
+       "mean": 59.1,
+       "spread_pct": 52.8,
+       "values": [
+        49.67,
+        66.54,
+        67.43,
+        40.75,
+        54.59,
+        58.65,
+        54.22,
+        68.32,
+        71.74
+       ],
+       "acceptance": 48.7,
+       "mean_len": 2.67
+      },
+      "code": {
+       "summary": {
+        "humaneval": {
+         "passed": 97,
+         "n": 100,
+         "pass1": 0.97,
+         "ci95": [
+          0.915,
+          0.99
+         ],
+         "of": 164,
+         "tps_median": 58.64,
+         "acceptance": 0.725,
+         "mean_len": 3.84
+        },
+        "mbpp": {
+         "passed": 98,
+         "n": 100,
+         "pass1": 0.98,
+         "ci95": [
+          0.93,
+          0.994
+         ],
+         "of": 427,
+         "tps_median": 57.89,
+         "acceptance": 0.663,
+         "mean_len": 3.53
+        }
+       },
+       "benches": [
+        "humaneval",
+        "mbpp"
+       ],
+       "mbpp_extractor": "prompt-entry-v1",
+       "elapsed_s": 3783.6,
+       "code_tokens": 32768,
+       "no_think": false,
+       "sandbox": "bwrap",
+       "truncated": 3,
+       "failed": [
+        {
+         "id": "HumanEval/145",
+         "why": "AssertionError"
+        },
+        {
+         "id": "Mbpp/438",
+         "why": "SyntaxError: invalid syntax"
+        },
+        {
+         "id": "HumanEval/116",
+         "why": "SyntaxError: unterminated string literal (detected at line 1)"
+        },
+        {
+         "id": "Mbpp/229",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/47",
+         "why": "SyntaxError: unterminated string literal (detected at line 1)"
+        }
+       ]
+      },
+      "longctx": {
+       "lengths": [
+        4096,
+        16384,
+        32768,
+        65536,
+        131072
+       ],
+       "tasks_order": [
+        "niah_single_2@10",
+        "niah_single_2@50",
+        "niah_single_2@90",
+        "niah_multikey_1",
+        "niah_multivalue",
+        "niah_multiquery",
+        "vt"
+       ],
+       "scaling": [
+        {
+         "target": 4096,
+         "prompt_n": 4313,
+         "prompt_tps": 702.17,
+         "ttft_ms": 6142.38,
+         "tps": 38.53,
+         "error": null,
+         "skipped": null,
+         "acceptance": 0.431
+        },
+        {
+         "target": 16384,
+         "prompt_n": 16975,
+         "prompt_tps": 788.97,
+         "ttft_ms": 21515.48,
+         "tps": 40.48,
+         "error": null,
+         "skipped": null,
+         "acceptance": 0.42
+        },
+        {
+         "target": 32768,
+         "prompt_n": 34131,
+         "prompt_tps": 815.69,
+         "ttft_ms": 41843.05,
+         "tps": 44.84,
+         "error": null,
+         "skipped": null,
+         "acceptance": 0.475
+        },
+        {
+         "target": 65536,
+         "prompt_n": 64569,
+         "prompt_tps": 845.53,
+         "ttft_ms": 76365.16,
+         "tps": 42.47,
+         "error": null,
+         "skipped": null,
+         "acceptance": 0.437
+        },
+        {
+         "target": 131072,
+         "prompt_n": 137362,
+         "prompt_tps": 782.54,
+         "ttft_ms": 175533.79,
+         "tps": 32.92,
+         "error": null,
+         "skipped": null,
+         "acceptance": 0.488
+        }
+       ],
+       "tasks": {
+        "niah_single_2@50": {
+         "4096": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 4371,
+          "from_reasoning": false,
+          "answer": "The special magic number for colossal-badge mentioned in the provided text is 5614226.",
+          "expected": [
+           "5614226"
+          ]
+         },
+         "16384": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 17417,
+          "from_reasoning": false,
+          "answer": "The special magic number for damp-violin mentioned in the provided text is 2719583.",
+          "expected": [
+           "2719583"
+          ]
+         },
+         "32768": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 32422,
+          "from_reasoning": false,
+          "answer": "The special magic number for sparkling-butter mentioned in the provided text is 8078673.",
+          "expected": [
+           "8078673"
+          ]
+         },
+         "65536": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 68705,
+          "from_reasoning": false,
+          "answer": "The special magic number for cheerful-dolphin mentioned in the provided text is 4903402.",
+          "expected": [
+           "4903402"
+          ]
+         },
+         "131072": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 135239,
+          "from_reasoning": false,
+          "answer": "The special magic number for alive-rabbit mentioned in the provided text is 4335942.",
+          "expected": [
+           "4335942"
+          ]
+         }
+        },
+        "niah_multikey_1": {
+         "4096": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 4204,
+          "from_reasoning": false,
+          "answer": "The special magic number for sparkling-meadow mentioned in the provided text is 3678638.",
+          "expected": [
+           "3678638"
+          ]
+         },
+         "16384": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 16165,
+          "from_reasoning": false,
+          "answer": "The special magic number for angry-valley mentioned in the provided text is 5918715.",
+          "expected": [
+           "5918715"
+          ]
+         },
+         "32768": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 33654,
+          "from_reasoning": false,
+          "answer": "The special magic number for magnificent-cloud mentioned in the provided text is 2197935.",
+          "expected": [
+           "2197935"
+          ]
+         },
+         "65536": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 68289,
+          "from_reasoning": false,
+          "answer": "The special magic number for noisy-ferry mentioned in the provided text is 9375710.",
+          "expected": [
+           "9375710"
+          ]
+         },
+         "131072": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 138438,
+          "from_reasoning": false,
+          "answer": "The special magic number for damp-piano mentioned in the provided text is 3684052.",
+          "expected": [
+           "3684052"
+          ]
+         }
+        },
+        "niah_multivalue": {
+         "4096": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 4626,
+          "from_reasoning": false,
+          "answer": "The special magic numbers for lively-camera mentioned in the provided text are 7022674, 2556017, 7374122, and 2622631.",
+          "expected": [
+           "2556017",
+           "7374122",
+           "2622631",
+           "7022674"
+          ]
+         },
+         "16384": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 16916,
+          "from_reasoning": false,
+          "answer": "The special magic numbers for hollow-bucket mentioned in the provided text are: 7377459, 5663623, 4905582, and 2694522.",
+          "expected": [
+           "4905582",
+           "2694522",
+           "7377459",
+           "5663623"
+          ]
+         },
+         "32768": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 32478,
+          "from_reasoning": false,
+          "answer": "The special magic numbers for grumpy-squirrel mentioned in the provided text are 4842788, 4684531, 6440561, and 1938483.",
+          "expected": [
+           "4684531",
+           "6440561",
+           "1938483",
+           "4842788"
+          ]
+         },
+         "65536": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 67937,
+          "from_reasoning": false,
+          "answer": "The special magic numbers for steep-pocket mentioned in the provided text are: 5408072, 8187926, 7700828, and 7073292.",
+          "expected": [
+           "5408072",
+           "8187926",
+           "7700828",
+           "7073292"
+          ]
+         },
+         "131072": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 132574,
+          "from_reasoning": false,
+          "answer": "The special magic numbers for quaint-planet mentioned in the provided text are: 2921859, 5476583, 5218028, and 1192619.",
+          "expected": [
+           "5218028",
+           "1192619",
+           "2921859",
+           "5476583"
+          ]
+         }
+        },
+        "niah_multiquery": {
+         "4096": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 4321,
+          "from_reasoning": false,
+          "answer": "The special magic numbers for colossal-fountain, panicky-cloud, proud-anchor, and graceful-pepper mentioned in the provided text are 3997281, 9517485, 2785277, and 6007072, respectively.",
+          "expected": [
+           "3997281",
+           "9517485",
+           "2785277",
+           "6007072"
+          ]
+         },
+         "16384": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 16357,
+          "from_reasoning": false,
+          "answer": "The special magic numbers for sparkling-walrus, fierce-tunnel, icy-magnet, and zany-tablet mentioned in the provided text are 7264956, 8350099, 9683481, and 8574680.",
+          "expected": [
+           "7264956",
+           "8350099",
+           "9683481",
+           "8574680"
+          ]
+         },
+         "32768": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 33944,
+          "from_reasoning": false,
+          "answer": "The special magic numbers for bewildered-tiger, witty-stadium, clever-blanket, and noisy-valley mentioned in the provided text are 6692553, 2833230, 5171761, and 4214348, respectively.",
+          "expected": [
+           "6692553",
+           "2833230",
+           "5171761",
+           "4214348"
+          ]
+         },
+         "65536": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 68932,
+          "from_reasoning": false,
+          "answer": "The special magic numbers for fancy-fountain, foolish-blanket, tame-violin, and sparkling-blanket mentioned in the provided text are: fancy-fountain — 6261415; foolish-blanket — 1959074; tame-violin — 1841248; sparkling-blanket — 8999183.",
+          "expected": [
+           "6261415",
+           "1959074",
+           "1841248",
+           "8999183"
+          ]
+         },
+         "131072": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 138298,
+          "from_reasoning": false,
+          "answer": "The special magic numbers for vast-radar, clever-bridge, silly-dolphin, and rustic-feather mentioned in the provided text are 3222252, 6855396, 2154126, and 5098412, respectively.",
+          "expected": [
+           "3222252",
+           "6855396",
+           "2154126",
+           "5098412"
+          ]
+         }
+        },
+        "niah_single_2@10": {
+         "4096": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 4129,
+          "from_reasoning": false,
+          "answer": "The special magic number for rustic-shadow mentioned in the provided text is 4337174.",
+          "expected": [
+           "4337174"
+          ]
+         },
+         "16384": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 17837,
+          "from_reasoning": false,
+          "answer": "The special magic number for glamorous-dragon mentioned in the provided text is 2074176.",
+          "expected": [
+           "2074176"
+          ]
+         },
+         "32768": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 34522,
+          "from_reasoning": false,
+          "answer": "The special magic number for silly-needle mentioned in the provided text is 3351868.",
+          "expected": [
+           "3351868"
+          ]
+         },
+         "65536": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 68640,
+          "from_reasoning": false,
+          "answer": "The special magic number for silent-cloud mentioned in the provided text is 1954280.",
+          "expected": [
+           "1954280"
+          ]
+         },
+         "131072": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 140008,
+          "from_reasoning": false,
+          "answer": "The special magic number for helpful-cloud mentioned in the provided text is 8351517.",
+          "expected": [
+           "8351517"
+          ]
+         }
+        },
+        "niah_single_2@90": {
+         "4096": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 4311,
+          "from_reasoning": false,
+          "answer": "The special magic number for mighty-whistle mentioned in the provided text is 3710343.",
+          "expected": [
+           "3710343"
+          ]
+         },
+         "16384": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 18112,
+          "from_reasoning": false,
+          "answer": "The special magic number for agreeable-rocket mentioned in the provided text is 4860684.",
+          "expected": [
+           "4860684"
+          ]
+         },
+         "32768": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 34094,
+          "from_reasoning": false,
+          "answer": "The special magic number for faithful-flute mentioned in the provided text is 8761611.",
+          "expected": [
+           "8761611"
+          ]
+         },
+         "65536": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 69519,
+          "from_reasoning": false,
+          "answer": "The special magic number for careful-cottage mentioned in the provided text is 2149597.",
+          "expected": [
+           "2149597"
+          ]
+         },
+         "131072": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 129884,
+          "from_reasoning": false,
+          "answer": "The special magic number for hungry-shovel mentioned in the provided text is 9874152.",
+          "expected": [
+           "9874152"
+          ]
+         }
+        },
+        "vt": {
+         "4096": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 4139,
+          "from_reasoning": false,
+          "answer": "Answer: According to the chain(s) of variable assignment in the text above, 5 variables are assigned the value 96474, they are: YRYEE, CCXPC, PADLZ, JHBHS, YQATK.",
+          "expected": [
+           "YRYEE",
+           "CCXPC",
+           "PADLZ",
+           "JHBHS",
+           "YQATK"
+          ]
+         },
+         "16384": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 16425,
+          "from_reasoning": false,
+          "answer": "Answer: According to the chain(s) of variable assignment in the text above, 5 variables are assigned the value 71993, they are: PGREX, BHCBK, SSPHZ, CQHIV, and HACWU.",
+          "expected": [
+           "PGREX",
+           "BHCBK",
+           "SSPHZ",
+           "CQHIV",
+           "HACWU"
+          ]
+         },
+         "32768": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 32816,
+          "from_reasoning": false,
+          "answer": "Answer: According to the chain(s) of variable assignment in the text above, 5 variables are assigned the value 69638, they are: COZRD, MAMIZ, PGMBF, YHFNP, and BURAC.",
+          "expected": [
+           "COZRD",
+           "MAMIZ",
+           "PGMBF",
+           "YHFNP",
+           "BURAC"
+          ]
+         },
+         "65536": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 65576,
+          "from_reasoning": false,
+          "answer": "Answer: According to the chain(s) of variable assignment in the text above, 5 variables are assigned the value 61876, they are: CVHMD, VWKHI, SHSTB, TCNVS, and SQKIG.",
+          "expected": [
+           "CVHMD",
+           "VWKHI",
+           "SHSTB",
+           "TCNVS",
+           "SQKIG"
+          ]
+         },
+         "131072": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 131096,
+          "from_reasoning": false,
+          "answer": "Answer: According to the chain(s) of variable assignment in the text above, 5 variables are assigned the value 16658, they are: EIDDX, GWKGV, REIJT, VRJVD, and UIQPI.",
+          "expected": [
+           "EIDDX",
+           "GWKGV",
+           "REIJT",
+           "VRJVD",
+           "UIQPI"
+          ]
+         }
+        }
+       },
+       "by_length": {
+        "4096": 1.0,
+        "16384": 1.0,
+        "32768": 1.0,
+        "65536": 1.0,
+        "131072": 1.0
+       },
+       "overall": 1.0,
+       "n_scored": 35,
+       "n_skipped": 0,
+       "n_error": 0,
+       "budget_s": null,
+       "elapsed_s": 2609.3,
+       "answer_tokens": 2048,
+       "no_think": false
+      },
+      "speedup": null
+     }
+    }
+   }
+  },
+  {
+   "id": "2026-12-17-stdbench-deepseek-v4.1-flash-1214",
+   "title": "stdbench: deepseek-v4.1-flash-1214",
+   "date": "2026-12-17",
+   "timestamp": "2026-12-17T14:11+01:00",
+   "question": "Standardtest (stdbench) fuer deepseek-v4.1-flash-1214, gestartet im Router-Tab Benchmark.",
+   "model": {
+    "Modell": "deepseek-v4.1-flash-1214",
+    "Engine": "radiance"
+   },
+   "method": {
+    "Werkzeug": "tools/stdbench.py ueber den llm-router (Admin-Key, Port des Routers)",
+    "Teile": "speed,ctx,code",
+    "Langkontext": "4096,16384,32768,65536,131072",
+    "Coding max_tokens": "32768",
+    "Zeitlimit": "ohne",
+    "Thinking": "an"
+   },
+   "cmdline": "python3 tools/stdbench.py --run runs/2026-12-17-stdbench-deepseek-v4.1-flash-1214 --backend radiance --cfg stdbench --parts speed,ctx,code --lengths 4096,16384,32768,65536,131072 --budget 0 --code-tokens 32768 --code-limit 100 --tasks core --url http://127.0.0.1:8951 --model deepseek-v4.1-flash-1214",
+   "backends": {
+    "radiance": {
+     "label": "deepseek-v4.1-flash-1214",
+     "detail": "ueber den llm-router"
+    }
+   },
+   "results": {
+    "radiance": {
+     "stdbench": {
+      "vram_gib": null,
+      "status": "ok",
+      "prompts": {
+       "code": {
+        "n": 3,
+        "min": 41.1,
+        "median": 54.01,
+        "max": 56.44,
+        "mean": 50.52,
+        "spread_pct": 28.4,
+        "values": [
+         41.1,
+         54.01,
+         56.44
+        ],
+        "acceptance": 44.0,
+        "mean_len": 3.28,
+        "pred_n": 256,
+        "prompt_tps": 90.1,
+        "speedup": null
+       },
+       "prosa": {
+        "n": 3,
+        "min": 34.49,
+        "median": 44.67,
+        "max": 47.65,
+        "mean": 42.27,
+        "spread_pct": 29.5,
+        "values": [
+         34.49,
+         44.67,
+         47.65
+        ],
+        "acceptance": 26.7,
+        "mean_len": 2.35,
+        "pred_n": 256,
+        "prompt_tps": 79.4,
+        "speedup": null
+       },
+       "reasoning": {
+        "n": 3,
+        "min": 45.26,
+        "median": 56.58,
+        "max": 59.55,
+        "mean": 53.8,
+        "spread_pct": 25.2,
+        "values": [
+         45.26,
+         56.58,
+         59.55
+        ],
+        "acceptance": 40.9,
+        "mean_len": 3.12,
+        "pred_n": 256,
+        "prompt_tps": 103.7,
+        "speedup": null
+       }
+      },
+      "overall": {
+       "n": 9,
+       "min": 34.49,
+       "median": 47.65,
+       "max": 59.55,
+       "mean": 48.86,
+       "spread_pct": 52.6,
+       "values": [
+        41.1,
+        54.01,
+        56.44,
+        34.49,
+        44.67,
+        47.65,
+        45.26,
+        56.58,
+        59.55
+       ],
+       "acceptance": 36.2,
+       "mean_len": 2.86
+      },
+      "longctx": {
+       "lengths": [
+        4096,
+        16384,
+        32768,
+        65536,
+        131072
+       ],
+       "tasks_order": [
+        "niah_single_2@10",
+        "niah_single_2@50",
+        "niah_single_2@90",
+        "niah_multikey_1",
+        "niah_multivalue",
+        "niah_multiquery",
+        "vt"
+       ],
+       "scaling": [
+        {
+         "target": 4096,
+         "prompt_n": 4313,
+         "prompt_tps": 688.91,
+         "ttft_ms": 6260.59,
+         "tps": 34.47,
+         "error": null,
+         "skipped": null,
+         "acceptance": 0.318
+        },
+        {
+         "target": 16384,
+         "prompt_n": 16975,
+         "prompt_tps": 768.77,
+         "ttft_ms": 22080.75,
+         "tps": 33.43,
+         "error": null,
+         "skipped": null,
+         "acceptance": 0.298
+        },
+        {
+         "target": 32768,
+         "prompt_n": 34131,
+         "prompt_tps": 780.65,
+         "ttft_ms": 43721.44,
+         "tps": 36.02,
+         "error": null,
+         "skipped": null,
+         "acceptance": 0.333
+        },
+        {
+         "target": 65536,
+         "prompt_n": 64569,
+         "prompt_tps": 827.67,
+         "ttft_ms": 78012.85,
+         "tps": 30.26,
+         "error": null,
+         "skipped": null,
+         "acceptance": 0.292
+        },
+        {
+         "target": 131072,
+         "prompt_n": 137362,
+         "prompt_tps": 765.63,
+         "ttft_ms": 179411.46,
+         "tps": 24.17,
+         "error": null,
+         "skipped": null,
+         "acceptance": 0.386
+        }
+       ],
+       "tasks": {
+        "niah_single_2@50": {
+         "4096": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 4371,
+          "from_reasoning": false,
+          "answer": "The special magic number for colossal-badge mentioned in the provided text is 5614226.",
+          "expected": [
+           "5614226"
+          ]
+         },
+         "16384": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 17417,
+          "from_reasoning": false,
+          "answer": "The special magic number for damp-violin mentioned in the provided text is 2719583.",
+          "expected": [
+           "2719583"
+          ]
+         },
+         "32768": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 32422,
+          "from_reasoning": false,
+          "answer": "The special magic number for sparkling-butter mentioned in the provided text is 8078673.",
+          "expected": [
+           "8078673"
+          ]
+         },
+         "65536": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 68705,
+          "from_reasoning": false,
+          "answer": "The special magic number for cheerful-dolphin mentioned in the provided text is 4903402.",
+          "expected": [
+           "4903402"
+          ]
+         },
+         "131072": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 135239,
+          "from_reasoning": false,
+          "answer": "The special magic number for alive-rabbit mentioned in the provided text is 4335942.",
+          "expected": [
+           "4335942"
+          ]
+         }
+        },
+        "niah_multikey_1": {
+         "4096": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 4204,
+          "from_reasoning": false,
+          "answer": "The special magic number for sparkling-meadow mentioned in the provided text is 3678638.",
+          "expected": [
+           "3678638"
+          ]
+         },
+         "16384": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 16165,
+          "from_reasoning": false,
+          "answer": "The special magic number for angry-valley mentioned in the provided text is 5918715.",
+          "expected": [
+           "5918715"
+          ]
+         }
+        },
+        "niah_multivalue": {
+         "4096": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 4626,
+          "from_reasoning": false,
+          "answer": "The special magic numbers for lively-camera mentioned in the provided text are 7022674, 2556017, 7374122, and 2622631.",
+          "expected": [
+           "2556017",
+           "7374122",
+           "2622631",
+           "7022674"
+          ]
+         }
+        }
+       },
+       "by_length": {
+        "4096": 1.0,
+        "16384": 1.0,
+        "32768": 1.0,
+        "65536": 1.0,
+        "131072": 1.0
+       },
+       "overall": 1.0,
+       "n_scored": 8,
+       "n_skipped": 0,
+       "n_error": 0,
+       "budget_s": null,
+       "elapsed_s": 806.4,
+       "answer_tokens": 2048,
+       "no_think": false
+      },
+      "speedup": null
+     }
+    }
+   }
+  },
   {
    "id": "2026-12-14-stdbench-daisyrose-27b",
    "title": "stdbench: daisyrose-27b",
@@ -30,8 +1079,8 @@ window.BENCH_DATA = {
    "results": {
     "radiance": {
      "stdbench": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 3,
@@ -108,6 +1157,75 @@ window.BENCH_DATA = {
        ],
        "acceptance": 25.3,
        "mean_len": 4.34
+      },
+      "code": {
+       "summary": {
+        "humaneval": {
+         "passed": 96,
+         "n": 100,
+         "pass1": 0.96,
+         "ci95": [
+          0.902,
+          0.984
+         ],
+         "of": 164,
+         "tps_median": 199.37,
+         "acceptance": 0.348,
+         "mean_len": 5.49
+        },
+        "mbpp": {
+         "passed": 97,
+         "n": 100,
+         "pass1": 0.97,
+         "ci95": [
+          0.915,
+          0.99
+         ],
+         "of": 427,
+         "tps_median": 196.56,
+         "acceptance": 0.338,
+         "mean_len": 5.34
+        }
+       },
+       "benches": [
+        "humaneval",
+        "mbpp"
+       ],
+       "elapsed_s": 595.2,
+       "code_tokens": 32768,
+       "no_think": false,
+       "sandbox": "bwrap",
+       "truncated": 0,
+       "failed": [
+        {
+         "id": "HumanEval/145",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/132",
+         "why": "AssertionError"
+        },
+        {
+         "id": "Mbpp/286",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/64",
+         "why": "AssertionError"
+        },
+        {
+         "id": "Mbpp/438",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/91",
+         "why": "AssertionError: Test 3"
+        },
+        {
+         "id": "Mbpp/229",
+         "why": "AssertionError"
+        }
+       ]
       },
       "longctx": {
        "lengths": [
@@ -680,75 +1798,6 @@ window.BENCH_DATA = {
        "answer_tokens": 2048,
        "no_think": false
       },
-      "code": {
-       "summary": {
-        "humaneval": {
-         "passed": 96,
-         "n": 100,
-         "pass1": 0.96,
-         "ci95": [
-          0.902,
-          0.984
-         ],
-         "of": 164,
-         "tps_median": 199.37,
-         "acceptance": 0.348,
-         "mean_len": 5.49
-        },
-        "mbpp": {
-         "passed": 97,
-         "n": 100,
-         "pass1": 0.97,
-         "ci95": [
-          0.915,
-          0.99
-         ],
-         "of": 427,
-         "tps_median": 196.56,
-         "acceptance": 0.338,
-         "mean_len": 5.34
-        }
-       },
-       "benches": [
-        "humaneval",
-        "mbpp"
-       ],
-       "elapsed_s": 595.2,
-       "code_tokens": 32768,
-       "no_think": false,
-       "sandbox": "bwrap",
-       "truncated": 0,
-       "failed": [
-        {
-         "id": "HumanEval/145",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/132",
-         "why": "AssertionError"
-        },
-        {
-         "id": "Mbpp/286",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/64",
-         "why": "AssertionError"
-        },
-        {
-         "id": "Mbpp/438",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/91",
-         "why": "AssertionError: Test 3"
-        },
-        {
-         "id": "Mbpp/229",
-         "why": "AssertionError"
-        }
-       ]
-      },
       "speedup": null
      }
     }
@@ -782,8 +1831,8 @@ window.BENCH_DATA = {
    "results": {
     "radiance": {
      "stdbench": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 3,
@@ -860,6 +1909,147 @@ window.BENCH_DATA = {
        ],
        "acceptance": 62.5,
        "mean_len": 2.25
+      },
+      "code": {
+       "summary": {
+        "humaneval": {
+         "passed": 87,
+         "n": 100,
+         "pass1": 0.87,
+         "ci95": [
+          0.79,
+          0.922
+         ],
+         "of": 164,
+         "tps_median": 356.39,
+         "acceptance": 0.729,
+         "mean_len": 2.46
+        },
+        "mbpp": {
+         "passed": 88,
+         "n": 100,
+         "pass1": 0.88,
+         "ci95": [
+          0.802,
+          0.93
+         ],
+         "of": 427,
+         "tps_median": 359.93,
+         "acceptance": 0.713,
+         "mean_len": 2.42
+        }
+       },
+       "benches": [
+        "humaneval",
+        "mbpp"
+       ],
+       "elapsed_s": 973.0,
+       "code_tokens": 32768,
+       "no_think": false,
+       "sandbox": "bwrap",
+       "truncated": 4,
+       "failed": [
+        {
+         "id": "HumanEval/145",
+         "why": "ValueError: invalid literal for int() with base 10: '-'"
+        },
+        {
+         "id": "HumanEval/154",
+         "why": "SyntaxError: invalid character '—' (U+2014)"
+        },
+        {
+         "id": "HumanEval/123",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/132",
+         "why": "AssertionError: is_nested('[]][]') -> False, expected True"
+        },
+        {
+         "id": "Mbpp/801",
+         "why": "AssertionError"
+        },
+        {
+         "id": "Mbpp/286",
+         "why": "AssertionError"
+        },
+        {
+         "id": "Mbpp/87",
+         "why": "SyntaxError: invalid syntax"
+        },
+        {
+         "id": "HumanEval/118",
+         "why": "IndexError: string index out of range"
+        },
+        {
+         "id": "HumanEval/64",
+         "why": "AssertionError: vowels_count('ACEDY') returned 1, expected 3"
+        },
+        {
+         "id": "Mbpp/301",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/25",
+         "why": "AssertionError: 3"
+        },
+        {
+         "id": "Mbpp/7",
+         "why": "SyntaxError: invalid syntax"
+        },
+        {
+         "id": "HumanEval/91",
+         "why": "NameError: name 're' is not defined. Did you forget to import 're'?"
+        },
+        {
+         "id": "Mbpp/585",
+         "why": "NameError: name 'expensive_items' is not defined"
+        },
+        {
+         "id": "HumanEval/140",
+         "why": "AssertionError: ('   a   b   ', '-a-b-', '-a-b_')"
+        },
+        {
+         "id": "HumanEval/36",
+         "why": "SyntaxError: unterminated triple-quoted string literal (detected at line 25)"
+        },
+        {
+         "id": "Mbpp/788",
+         "why": "NameError: name 'new_tuple' is not defined"
+        },
+        {
+         "id": "Mbpp/84",
+         "why": "SyntaxError: invalid syntax"
+        },
+        {
+         "id": "HumanEval/41",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/147",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/82",
+         "why": "AssertionError"
+        },
+        {
+         "id": "Mbpp/124",
+         "why": "TypeError: must be real number, not complex"
+        },
+        {
+         "id": "Mbpp/165",
+         "why": "AssertionError"
+        },
+        {
+         "id": "Mbpp/16",
+         "why": "SyntaxError: invalid syntax"
+        },
+        {
+         "id": "Mbpp/115",
+         "why": "SyntaxError: invalid syntax"
+        }
+       ]
       },
       "longctx": {
        "lengths": [
@@ -1432,147 +2622,6 @@ window.BENCH_DATA = {
        "answer_tokens": 2048,
        "no_think": false
       },
-      "code": {
-       "summary": {
-        "humaneval": {
-         "passed": 87,
-         "n": 100,
-         "pass1": 0.87,
-         "ci95": [
-          0.79,
-          0.922
-         ],
-         "of": 164,
-         "tps_median": 356.39,
-         "acceptance": 0.729,
-         "mean_len": 2.46
-        },
-        "mbpp": {
-         "passed": 88,
-         "n": 100,
-         "pass1": 0.88,
-         "ci95": [
-          0.802,
-          0.93
-         ],
-         "of": 427,
-         "tps_median": 359.93,
-         "acceptance": 0.713,
-         "mean_len": 2.42
-        }
-       },
-       "benches": [
-        "humaneval",
-        "mbpp"
-       ],
-       "elapsed_s": 973.0,
-       "code_tokens": 32768,
-       "no_think": false,
-       "sandbox": "bwrap",
-       "truncated": 4,
-       "failed": [
-        {
-         "id": "HumanEval/145",
-         "why": "ValueError: invalid literal for int() with base 10: '-'"
-        },
-        {
-         "id": "HumanEval/154",
-         "why": "SyntaxError: invalid character '—' (U+2014)"
-        },
-        {
-         "id": "HumanEval/123",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/132",
-         "why": "AssertionError: is_nested('[]][]') -> False, expected True"
-        },
-        {
-         "id": "Mbpp/801",
-         "why": "AssertionError"
-        },
-        {
-         "id": "Mbpp/286",
-         "why": "AssertionError"
-        },
-        {
-         "id": "Mbpp/87",
-         "why": "SyntaxError: invalid syntax"
-        },
-        {
-         "id": "HumanEval/118",
-         "why": "IndexError: string index out of range"
-        },
-        {
-         "id": "HumanEval/64",
-         "why": "AssertionError: vowels_count('ACEDY') returned 1, expected 3"
-        },
-        {
-         "id": "Mbpp/301",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/25",
-         "why": "AssertionError: 3"
-        },
-        {
-         "id": "Mbpp/7",
-         "why": "SyntaxError: invalid syntax"
-        },
-        {
-         "id": "HumanEval/91",
-         "why": "NameError: name 're' is not defined. Did you forget to import 're'?"
-        },
-        {
-         "id": "Mbpp/585",
-         "why": "NameError: name 'expensive_items' is not defined"
-        },
-        {
-         "id": "HumanEval/140",
-         "why": "AssertionError: ('   a   b   ', '-a-b-', '-a-b_')"
-        },
-        {
-         "id": "HumanEval/36",
-         "why": "SyntaxError: unterminated triple-quoted string literal (detected at line 25)"
-        },
-        {
-         "id": "Mbpp/788",
-         "why": "NameError: name 'new_tuple' is not defined"
-        },
-        {
-         "id": "Mbpp/84",
-         "why": "SyntaxError: invalid syntax"
-        },
-        {
-         "id": "HumanEval/41",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/147",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/82",
-         "why": "AssertionError"
-        },
-        {
-         "id": "Mbpp/124",
-         "why": "TypeError: must be real number, not complex"
-        },
-        {
-         "id": "Mbpp/165",
-         "why": "AssertionError"
-        },
-        {
-         "id": "Mbpp/16",
-         "why": "SyntaxError: invalid syntax"
-        },
-        {
-         "id": "Mbpp/115",
-         "why": "SyntaxError: invalid syntax"
-        }
-       ]
-      },
       "speedup": null
      }
     }
@@ -1606,8 +2655,8 @@ window.BENCH_DATA = {
    "results": {
     "radiance": {
      "stdbench": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 3,
@@ -1684,6 +2733,131 @@ window.BENCH_DATA = {
        ],
        "acceptance": 45.0,
        "mean_len": 2.35
+      },
+      "code": {
+       "summary": {
+        "humaneval": {
+         "passed": 84,
+         "n": 100,
+         "pass1": 0.84,
+         "ci95": [
+          0.756,
+          0.899
+         ],
+         "of": 164,
+         "tps_median": 306.47,
+         "acceptance": 0.545,
+         "mean_len": 2.63
+        },
+        "mbpp": {
+         "passed": 95,
+         "n": 100,
+         "pass1": 0.95,
+         "ci95": [
+          0.888,
+          0.978
+         ],
+         "of": 427,
+         "tps_median": 308.05,
+         "acceptance": 0.518,
+         "mean_len": 2.55
+        }
+       },
+       "benches": [
+        "humaneval",
+        "mbpp"
+       ],
+       "elapsed_s": 997.5,
+       "code_tokens": 32768,
+       "no_think": false,
+       "sandbox": "bwrap",
+       "truncated": 2,
+       "failed": [
+        {
+         "id": "HumanEval/105",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/145",
+         "why": "ValueError: invalid literal for int() with base 10: '-'"
+        },
+        {
+         "id": "Mbpp/770",
+         "why": "NameError: name 'odd_num_sum' is not defined"
+        },
+        {
+         "id": "Mbpp/640",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/123",
+         "why": "AssertionError: This prints if this assert fails 2 (also good for debugging!)"
+        },
+        {
+         "id": "HumanEval/38",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/72",
+         "why": "TypeError: unsupported operand type(s) for +: 'int' and 'str'"
+        },
+        {
+         "id": "Mbpp/279",
+         "why": "SyntaxError: invalid syntax"
+        },
+        {
+         "id": "HumanEval/65",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/118",
+         "why": "IndexError: string index out of range"
+        },
+        {
+         "id": "HumanEval/64",
+         "why": "AssertionError: vowels_count('ACEDY') == 1, expected 3"
+        },
+        {
+         "id": "HumanEval/131",
+         "why": "AssertionError: Some tests failed!"
+        },
+        {
+         "id": "HumanEval/91",
+         "why": "AssertionError"
+        },
+        {
+         "id": "Mbpp/585",
+         "why": "NameError: name 'expensive_items' is not defined"
+        },
+        {
+         "id": "HumanEval/92",
+         "why": "AssertionError: This prints if this assert fails 10 (also good for debugging!)"
+        },
+        {
+         "id": "HumanEval/51",
+         "why": "ValueError: line 6 of the docstring for __main__.remove_vowels has inconsistent leading whitespace: 'ghijklm\")'"
+        },
+        {
+         "id": "HumanEval/116",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/82",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/47",
+         "why": "AssertionError"
+        },
+        {
+         "id": "Mbpp/124",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/142",
+         "why": "AssertionError"
+        }
+       ]
       },
       "longctx": {
        "lengths": [
@@ -2256,131 +3430,6 @@ window.BENCH_DATA = {
        "answer_tokens": 2048,
        "no_think": false
       },
-      "code": {
-       "summary": {
-        "humaneval": {
-         "passed": 84,
-         "n": 100,
-         "pass1": 0.84,
-         "ci95": [
-          0.756,
-          0.899
-         ],
-         "of": 164,
-         "tps_median": 306.47,
-         "acceptance": 0.545,
-         "mean_len": 2.63
-        },
-        "mbpp": {
-         "passed": 95,
-         "n": 100,
-         "pass1": 0.95,
-         "ci95": [
-          0.888,
-          0.978
-         ],
-         "of": 427,
-         "tps_median": 308.05,
-         "acceptance": 0.518,
-         "mean_len": 2.55
-        }
-       },
-       "benches": [
-        "humaneval",
-        "mbpp"
-       ],
-       "elapsed_s": 997.5,
-       "code_tokens": 32768,
-       "no_think": false,
-       "sandbox": "bwrap",
-       "truncated": 2,
-       "failed": [
-        {
-         "id": "HumanEval/105",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/145",
-         "why": "ValueError: invalid literal for int() with base 10: '-'"
-        },
-        {
-         "id": "Mbpp/770",
-         "why": "NameError: name 'odd_num_sum' is not defined"
-        },
-        {
-         "id": "Mbpp/640",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/123",
-         "why": "AssertionError: This prints if this assert fails 2 (also good for debugging!)"
-        },
-        {
-         "id": "HumanEval/38",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/72",
-         "why": "TypeError: unsupported operand type(s) for +: 'int' and 'str'"
-        },
-        {
-         "id": "Mbpp/279",
-         "why": "SyntaxError: invalid syntax"
-        },
-        {
-         "id": "HumanEval/65",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/118",
-         "why": "IndexError: string index out of range"
-        },
-        {
-         "id": "HumanEval/64",
-         "why": "AssertionError: vowels_count('ACEDY') == 1, expected 3"
-        },
-        {
-         "id": "HumanEval/131",
-         "why": "AssertionError: Some tests failed!"
-        },
-        {
-         "id": "HumanEval/91",
-         "why": "AssertionError"
-        },
-        {
-         "id": "Mbpp/585",
-         "why": "NameError: name 'expensive_items' is not defined"
-        },
-        {
-         "id": "HumanEval/92",
-         "why": "AssertionError: This prints if this assert fails 10 (also good for debugging!)"
-        },
-        {
-         "id": "HumanEval/51",
-         "why": "ValueError: line 6 of the docstring for __main__.remove_vowels has inconsistent leading whitespace: 'ghijklm\")'"
-        },
-        {
-         "id": "HumanEval/116",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/82",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/47",
-         "why": "AssertionError"
-        },
-        {
-         "id": "Mbpp/124",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/142",
-         "why": "AssertionError"
-        }
-       ]
-      },
       "speedup": null
      }
     }
@@ -2414,8 +3463,8 @@ window.BENCH_DATA = {
    "results": {
     "radiance": {
      "xhigh": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 3,
@@ -2492,6 +3541,135 @@ window.BENCH_DATA = {
        ],
        "acceptance": 40.0,
        "mean_len": 2.19
+      },
+      "code": {
+       "summary": {
+        "humaneval": {
+         "passed": 83,
+         "n": 100,
+         "pass1": 0.83,
+         "ci95": [
+          0.745,
+          0.891
+         ],
+         "of": 164,
+         "tps_median": 303.15,
+         "acceptance": 0.552,
+         "mean_len": 2.65
+        },
+        "mbpp": {
+         "passed": 95,
+         "n": 100,
+         "pass1": 0.95,
+         "ci95": [
+          0.888,
+          0.978
+         ],
+         "of": 427,
+         "tps_median": 305.81,
+         "acceptance": 0.555,
+         "mean_len": 2.66
+        }
+       },
+       "benches": [
+        "humaneval",
+        "mbpp"
+       ],
+       "elapsed_s": 959.8,
+       "code_tokens": 32768,
+       "no_think": false,
+       "sandbox": "bwrap",
+       "truncated": 2,
+       "failed": [
+        {
+         "id": "HumanEval/145",
+         "why": "AssertionError: doctest failures"
+        },
+        {
+         "id": "HumanEval/130",
+         "why": "IndexError: list index out of range"
+        },
+        {
+         "id": "HumanEval/88",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/123",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/38",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/132",
+         "why": "AssertionError: [][[[]"
+        },
+        {
+         "id": "Mbpp/286",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/158",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/112",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/32",
+         "why": "AssertionError: ([-1000000000.0, 1], 1000000000.0, 1e-09)"
+        },
+        {
+         "id": "HumanEval/75",
+         "why": "NameError: name 'is_prime' is not defined"
+        },
+        {
+         "id": "HumanEval/63",
+         "why": "AssertionError: fibfib(1) = 0, expected 1"
+        },
+        {
+         "id": "HumanEval/65",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/91",
+         "why": "AssertionError"
+        },
+        {
+         "id": "Mbpp/751",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/92",
+         "why": "AssertionError: This prints if this assert fails 7 (good for debugging!)"
+        },
+        {
+         "id": "HumanEval/27",
+         "why": "AssertionError"
+        },
+        {
+         "id": "Mbpp/392",
+         "why": "SyntaxError: unterminated string literal (detected at line 5)"
+        },
+        {
+         "id": "HumanEval/116",
+         "why": "AssertionError"
+        },
+        {
+         "id": "Mbpp/739",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/85",
+         "why": "AssertionError"
+        },
+        {
+         "id": "Mbpp/124",
+         "why": "AssertionError"
+        }
+       ]
       },
       "longctx": {
        "lengths": [
@@ -3064,135 +4242,6 @@ window.BENCH_DATA = {
        "answer_tokens": 2048,
        "no_think": false
       },
-      "code": {
-       "summary": {
-        "humaneval": {
-         "passed": 83,
-         "n": 100,
-         "pass1": 0.83,
-         "ci95": [
-          0.745,
-          0.891
-         ],
-         "of": 164,
-         "tps_median": 303.15,
-         "acceptance": 0.552,
-         "mean_len": 2.65
-        },
-        "mbpp": {
-         "passed": 95,
-         "n": 100,
-         "pass1": 0.95,
-         "ci95": [
-          0.888,
-          0.978
-         ],
-         "of": 427,
-         "tps_median": 305.81,
-         "acceptance": 0.555,
-         "mean_len": 2.66
-        }
-       },
-       "benches": [
-        "humaneval",
-        "mbpp"
-       ],
-       "elapsed_s": 959.8,
-       "code_tokens": 32768,
-       "no_think": false,
-       "sandbox": "bwrap",
-       "truncated": 2,
-       "failed": [
-        {
-         "id": "HumanEval/145",
-         "why": "AssertionError: doctest failures"
-        },
-        {
-         "id": "HumanEval/130",
-         "why": "IndexError: list index out of range"
-        },
-        {
-         "id": "HumanEval/88",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/123",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/38",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/132",
-         "why": "AssertionError: [][[[]"
-        },
-        {
-         "id": "Mbpp/286",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/158",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/112",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/32",
-         "why": "AssertionError: ([-1000000000.0, 1], 1000000000.0, 1e-09)"
-        },
-        {
-         "id": "HumanEval/75",
-         "why": "NameError: name 'is_prime' is not defined"
-        },
-        {
-         "id": "HumanEval/63",
-         "why": "AssertionError: fibfib(1) = 0, expected 1"
-        },
-        {
-         "id": "HumanEval/65",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/91",
-         "why": "AssertionError"
-        },
-        {
-         "id": "Mbpp/751",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/92",
-         "why": "AssertionError: This prints if this assert fails 7 (good for debugging!)"
-        },
-        {
-         "id": "HumanEval/27",
-         "why": "AssertionError"
-        },
-        {
-         "id": "Mbpp/392",
-         "why": "SyntaxError: unterminated string literal (detected at line 5)"
-        },
-        {
-         "id": "HumanEval/116",
-         "why": "AssertionError"
-        },
-        {
-         "id": "Mbpp/739",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/85",
-         "why": "AssertionError"
-        },
-        {
-         "id": "Mbpp/124",
-         "why": "AssertionError"
-        }
-       ]
-      },
       "speedup": null
      }
     }
@@ -3226,8 +4275,8 @@ window.BENCH_DATA = {
    "results": {
     "radiance": {
      "stdbench": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 3,
@@ -3304,6 +4353,111 @@ window.BENCH_DATA = {
        ],
        "acceptance": 41.8,
        "mean_len": 2.26
+      },
+      "code": {
+       "summary": {
+        "humaneval": {
+         "passed": 92,
+         "n": 100,
+         "pass1": 0.92,
+         "ci95": [
+          0.85,
+          0.959
+         ],
+         "of": 164,
+         "tps_median": 308.06,
+         "acceptance": 0.547,
+         "mean_len": 2.64
+        },
+        "mbpp": {
+         "passed": 92,
+         "n": 100,
+         "pass1": 0.92,
+         "ci95": [
+          0.85,
+          0.959
+         ],
+         "of": 427,
+         "tps_median": 308.5,
+         "acceptance": 0.546,
+         "mean_len": 2.63
+        }
+       },
+       "benches": [
+        "humaneval",
+        "mbpp"
+       ],
+       "elapsed_s": 753.7,
+       "code_tokens": 32768,
+       "no_think": false,
+       "sandbox": "bwrap",
+       "truncated": 0,
+       "failed": [
+        {
+         "id": "Mbpp/271",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/145",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/130",
+         "why": "IndexError: list index out of range"
+        },
+        {
+         "id": "Mbpp/770",
+         "why": "AssertionError"
+        },
+        {
+         "id": "Mbpp/294",
+         "why": "SyntaxError: invalid syntax"
+        },
+        {
+         "id": "Mbpp/801",
+         "why": "AssertionError"
+        },
+        {
+         "id": "Mbpp/555",
+         "why": "AssertionError"
+        },
+        {
+         "id": "Mbpp/563",
+         "why": "NameError: name 'extract_values' is not defined"
+        },
+        {
+         "id": "Mbpp/301",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/51",
+         "why": "ValueError: line 6 of the docstring for __main__.remove_vowels has inconsistent leading whitespace: 'ghijklm\")'"
+        },
+        {
+         "id": "HumanEval/116",
+         "why": "AssertionError: sort_array([-2, -3, -4, -5, -6]) -> [-6, -4, -5, -3, -2], expected [-6, -5, -4, -3, -2]"
+        },
+        {
+         "id": "HumanEval/146",
+         "why": "AssertionError"
+        },
+        {
+         "id": "Mbpp/229",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/125",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/47",
+         "why": "AssertionError: 1 doctest(s) failed"
+        },
+        {
+         "id": "HumanEval/142",
+         "why": "AssertionError"
+        }
+       ]
       },
       "longctx": {
        "lengths": [
@@ -3876,111 +5030,6 @@ window.BENCH_DATA = {
        "answer_tokens": 2048,
        "no_think": false
       },
-      "code": {
-       "summary": {
-        "humaneval": {
-         "passed": 92,
-         "n": 100,
-         "pass1": 0.92,
-         "ci95": [
-          0.85,
-          0.959
-         ],
-         "of": 164,
-         "tps_median": 308.06,
-         "acceptance": 0.547,
-         "mean_len": 2.64
-        },
-        "mbpp": {
-         "passed": 92,
-         "n": 100,
-         "pass1": 0.92,
-         "ci95": [
-          0.85,
-          0.959
-         ],
-         "of": 427,
-         "tps_median": 308.5,
-         "acceptance": 0.546,
-         "mean_len": 2.63
-        }
-       },
-       "benches": [
-        "humaneval",
-        "mbpp"
-       ],
-       "elapsed_s": 753.7,
-       "code_tokens": 32768,
-       "no_think": false,
-       "sandbox": "bwrap",
-       "truncated": 0,
-       "failed": [
-        {
-         "id": "Mbpp/271",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/145",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/130",
-         "why": "IndexError: list index out of range"
-        },
-        {
-         "id": "Mbpp/770",
-         "why": "AssertionError"
-        },
-        {
-         "id": "Mbpp/294",
-         "why": "SyntaxError: invalid syntax"
-        },
-        {
-         "id": "Mbpp/801",
-         "why": "AssertionError"
-        },
-        {
-         "id": "Mbpp/555",
-         "why": "AssertionError"
-        },
-        {
-         "id": "Mbpp/563",
-         "why": "NameError: name 'extract_values' is not defined"
-        },
-        {
-         "id": "Mbpp/301",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/51",
-         "why": "ValueError: line 6 of the docstring for __main__.remove_vowels has inconsistent leading whitespace: 'ghijklm\")'"
-        },
-        {
-         "id": "HumanEval/116",
-         "why": "AssertionError: sort_array([-2, -3, -4, -5, -6]) -> [-6, -4, -5, -3, -2], expected [-6, -5, -4, -3, -2]"
-        },
-        {
-         "id": "HumanEval/146",
-         "why": "AssertionError"
-        },
-        {
-         "id": "Mbpp/229",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/125",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/47",
-         "why": "AssertionError: 1 doctest(s) failed"
-        },
-        {
-         "id": "HumanEval/142",
-         "why": "AssertionError"
-        }
-       ]
-      },
       "speedup": null
      }
     }
@@ -4014,8 +5063,8 @@ window.BENCH_DATA = {
    "results": {
     "radiance": {
      "stdbench": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 3,
@@ -4092,6 +5141,63 @@ window.BENCH_DATA = {
        ],
        "acceptance": 32.1,
        "mean_len": 3.23
+      },
+      "code": {
+       "summary": {
+        "humaneval": {
+         "passed": 96,
+         "n": 100,
+         "pass1": 0.96,
+         "ci95": [
+          0.902,
+          0.984
+         ],
+         "of": 164,
+         "tps_median": 151.91,
+         "acceptance": 0.531,
+         "mean_len": 4.71
+        },
+        "mbpp": {
+         "passed": 100,
+         "n": 100,
+         "pass1": 1.0,
+         "ci95": [
+          0.963,
+          1.0
+         ],
+         "of": 427,
+         "tps_median": 155.39,
+         "acceptance": 0.445,
+         "mean_len": 4.11
+        }
+       },
+       "benches": [
+        "humaneval",
+        "mbpp"
+       ],
+       "elapsed_s": 3867.7,
+       "code_tokens": 32768,
+       "no_think": false,
+       "sandbox": "bwrap",
+       "truncated": 5,
+       "failed": [
+        {
+         "id": "HumanEval/145",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/132",
+         "why": "SyntaxError: unterminated string literal (detected at line 1)"
+        },
+        {
+         "id": "HumanEval/32",
+         "why": "TypeError: must be real number, not NoneType"
+        },
+        {
+         "id": "HumanEval/146",
+         "why": "SyntaxError: unterminated string literal (detected at line 1)"
+        }
+       ]
       },
       "longctx": {
        "lengths": [
@@ -4664,63 +5770,6 @@ window.BENCH_DATA = {
        "answer_tokens": 2048,
        "no_think": false
       },
-      "code": {
-       "summary": {
-        "humaneval": {
-         "passed": 96,
-         "n": 100,
-         "pass1": 0.96,
-         "ci95": [
-          0.902,
-          0.984
-         ],
-         "of": 164,
-         "tps_median": 151.91,
-         "acceptance": 0.531,
-         "mean_len": 4.71
-        },
-        "mbpp": {
-         "passed": 100,
-         "n": 100,
-         "pass1": 1.0,
-         "ci95": [
-          0.963,
-          1.0
-         ],
-         "of": 427,
-         "tps_median": 155.39,
-         "acceptance": 0.445,
-         "mean_len": 4.11
-        }
-       },
-       "benches": [
-        "humaneval",
-        "mbpp"
-       ],
-       "elapsed_s": 3867.7,
-       "code_tokens": 32768,
-       "no_think": false,
-       "sandbox": "bwrap",
-       "truncated": 5,
-       "failed": [
-        {
-         "id": "HumanEval/145",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/132",
-         "why": "SyntaxError: unterminated string literal (detected at line 1)"
-        },
-        {
-         "id": "HumanEval/32",
-         "why": "TypeError: must be real number, not NoneType"
-        },
-        {
-         "id": "HumanEval/146",
-         "why": "SyntaxError: unterminated string literal (detected at line 1)"
-        }
-       ]
-      },
       "speedup": null
      }
     }
@@ -4754,8 +5803,8 @@ window.BENCH_DATA = {
    "results": {
     "radiance": {
      "stdbench": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 3,
@@ -4832,6 +5881,79 @@ window.BENCH_DATA = {
        ],
        "acceptance": 34.9,
        "mean_len": 3.48
+      },
+      "code": {
+       "summary": {
+        "humaneval": {
+         "passed": 95,
+         "n": 100,
+         "pass1": 0.95,
+         "ci95": [
+          0.888,
+          0.978
+         ],
+         "of": 164,
+         "tps_median": 154.12,
+         "acceptance": 0.488,
+         "mean_len": 4.41
+        },
+        "mbpp": {
+         "passed": 97,
+         "n": 100,
+         "pass1": 0.97,
+         "ci95": [
+          0.915,
+          0.99
+         ],
+         "of": 427,
+         "tps_median": 158.03,
+         "acceptance": 0.484,
+         "mean_len": 4.38
+        }
+       },
+       "benches": [
+        "humaneval",
+        "mbpp"
+       ],
+       "elapsed_s": 3374.4,
+       "code_tokens": 32768,
+       "no_think": false,
+       "sandbox": "bwrap",
+       "truncated": 5,
+       "failed": [
+        {
+         "id": "HumanEval/145",
+         "why": "AssertionError"
+        },
+        {
+         "id": "Mbpp/244",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/32",
+         "why": "NameError: name '_cauchy_bound' is not defined"
+        },
+        {
+         "id": "HumanEval/99",
+         "why": "SyntaxError: unterminated string literal (detected at line 24)"
+        },
+        {
+         "id": "HumanEval/118",
+         "why": "IndexError: string index out of range"
+        },
+        {
+         "id": "Mbpp/438",
+         "why": "AssertionError"
+        },
+        {
+         "id": "Mbpp/392",
+         "why": "SyntaxError: unterminated string literal (detected at line 1)"
+        },
+        {
+         "id": "HumanEval/116",
+         "why": "AssertionError"
+        }
+       ]
       },
       "longctx": {
        "lengths": [
@@ -5404,79 +6526,6 @@ window.BENCH_DATA = {
        "answer_tokens": 2048,
        "no_think": false
       },
-      "code": {
-       "summary": {
-        "humaneval": {
-         "passed": 95,
-         "n": 100,
-         "pass1": 0.95,
-         "ci95": [
-          0.888,
-          0.978
-         ],
-         "of": 164,
-         "tps_median": 154.12,
-         "acceptance": 0.488,
-         "mean_len": 4.41
-        },
-        "mbpp": {
-         "passed": 97,
-         "n": 100,
-         "pass1": 0.97,
-         "ci95": [
-          0.915,
-          0.99
-         ],
-         "of": 427,
-         "tps_median": 158.03,
-         "acceptance": 0.484,
-         "mean_len": 4.38
-        }
-       },
-       "benches": [
-        "humaneval",
-        "mbpp"
-       ],
-       "elapsed_s": 3374.4,
-       "code_tokens": 32768,
-       "no_think": false,
-       "sandbox": "bwrap",
-       "truncated": 5,
-       "failed": [
-        {
-         "id": "HumanEval/145",
-         "why": "AssertionError"
-        },
-        {
-         "id": "Mbpp/244",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/32",
-         "why": "NameError: name '_cauchy_bound' is not defined"
-        },
-        {
-         "id": "HumanEval/99",
-         "why": "SyntaxError: unterminated string literal (detected at line 24)"
-        },
-        {
-         "id": "HumanEval/118",
-         "why": "IndexError: string index out of range"
-        },
-        {
-         "id": "Mbpp/438",
-         "why": "AssertionError"
-        },
-        {
-         "id": "Mbpp/392",
-         "why": "SyntaxError: unterminated string literal (detected at line 1)"
-        },
-        {
-         "id": "HumanEval/116",
-         "why": "AssertionError"
-        }
-       ]
-      },
       "speedup": null
      }
     }
@@ -5510,8 +6559,8 @@ window.BENCH_DATA = {
    "results": {
     "radiance": {
      "stdbench": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 3,
@@ -5588,6 +6637,115 @@ window.BENCH_DATA = {
        ],
        "acceptance": 41.1,
        "mean_len": 3.53
+      },
+      "code": {
+       "summary": {
+        "humaneval": {
+         "passed": 89,
+         "n": 100,
+         "pass1": 0.89,
+         "ci95": [
+          0.814,
+          0.937
+         ],
+         "of": 164,
+         "tps_median": 310.95,
+         "acceptance": 0.768,
+         "mean_len": 5.57
+        },
+        "mbpp": {
+         "passed": 94,
+         "n": 100,
+         "pass1": 0.94,
+         "ci95": [
+          0.875,
+          0.972
+         ],
+         "of": 427,
+         "tps_median": 321.46,
+         "acceptance": 0.8,
+         "mean_len": 5.78
+        }
+       },
+       "benches": [
+        "humaneval",
+        "mbpp"
+       ],
+       "elapsed_s": 2171.1,
+       "code_tokens": 32768,
+       "no_think": false,
+       "sandbox": "bwrap",
+       "truncated": 16,
+       "failed": [
+        {
+         "id": "Mbpp/468",
+         "why": "SyntaxError: unterminated string literal (detected at line 1)"
+        },
+        {
+         "id": "HumanEval/145",
+         "why": "SyntaxError: unterminated string literal (detected at line 13)"
+        },
+        {
+         "id": "HumanEval/130",
+         "why": "ValueError: invalid literal for int() with base 10: ''"
+        },
+        {
+         "id": "HumanEval/137",
+         "why": "SyntaxError: invalid character '➞' (U+279E)"
+        },
+        {
+         "id": "Mbpp/286",
+         "why": "SyntaxError: unterminated string literal (detected at line 1)"
+        },
+        {
+         "id": "HumanEval/99",
+         "why": "SyntaxError: unterminated string literal (detected at line 5)"
+        },
+        {
+         "id": "HumanEval/64",
+         "why": "SyntaxError: unterminated string literal (detected at line 3)"
+        },
+        {
+         "id": "HumanEval/83",
+         "why": "Usage: python script.py <positive integer n>"
+        },
+        {
+         "id": "Mbpp/438",
+         "why": "SyntaxError: unterminated string literal (detected at line 5)"
+        },
+        {
+         "id": "HumanEval/134",
+         "why": "SyntaxError: unterminated string literal (detected at line 21)"
+        },
+        {
+         "id": "HumanEval/51",
+         "why": "ValueError: line 6 of the docstring for __main__.remove_vowels has inconsistent leading whitespace: 'ghijklm\")'"
+        },
+        {
+         "id": "Mbpp/84",
+         "why": "SyntaxError: unterminated string literal (detected at line 1)"
+        },
+        {
+         "id": "HumanEval/147",
+         "why": "SyntaxError: unterminated string literal (detected at line 20)"
+        },
+        {
+         "id": "HumanEval/116",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/146",
+         "why": "SyntaxError: unterminated string literal (detected at line 3)"
+        },
+        {
+         "id": "Mbpp/229",
+         "why": "SyntaxError: unterminated string literal (detected at line 1)"
+        },
+        {
+         "id": "Mbpp/270",
+         "why": "SyntaxError: unterminated string literal (detected at line 1)"
+        }
+       ]
       },
       "longctx": {
        "lengths": [
@@ -6160,115 +7318,6 @@ window.BENCH_DATA = {
        "answer_tokens": 2048,
        "no_think": false
       },
-      "code": {
-       "summary": {
-        "humaneval": {
-         "passed": 89,
-         "n": 100,
-         "pass1": 0.89,
-         "ci95": [
-          0.814,
-          0.937
-         ],
-         "of": 164,
-         "tps_median": 310.95,
-         "acceptance": 0.768,
-         "mean_len": 5.57
-        },
-        "mbpp": {
-         "passed": 94,
-         "n": 100,
-         "pass1": 0.94,
-         "ci95": [
-          0.875,
-          0.972
-         ],
-         "of": 427,
-         "tps_median": 321.46,
-         "acceptance": 0.8,
-         "mean_len": 5.78
-        }
-       },
-       "benches": [
-        "humaneval",
-        "mbpp"
-       ],
-       "elapsed_s": 2171.1,
-       "code_tokens": 32768,
-       "no_think": false,
-       "sandbox": "bwrap",
-       "truncated": 16,
-       "failed": [
-        {
-         "id": "Mbpp/468",
-         "why": "SyntaxError: unterminated string literal (detected at line 1)"
-        },
-        {
-         "id": "HumanEval/145",
-         "why": "SyntaxError: unterminated string literal (detected at line 13)"
-        },
-        {
-         "id": "HumanEval/130",
-         "why": "ValueError: invalid literal for int() with base 10: ''"
-        },
-        {
-         "id": "HumanEval/137",
-         "why": "SyntaxError: invalid character '➞' (U+279E)"
-        },
-        {
-         "id": "Mbpp/286",
-         "why": "SyntaxError: unterminated string literal (detected at line 1)"
-        },
-        {
-         "id": "HumanEval/99",
-         "why": "SyntaxError: unterminated string literal (detected at line 5)"
-        },
-        {
-         "id": "HumanEval/64",
-         "why": "SyntaxError: unterminated string literal (detected at line 3)"
-        },
-        {
-         "id": "HumanEval/83",
-         "why": "Usage: python script.py <positive integer n>"
-        },
-        {
-         "id": "Mbpp/438",
-         "why": "SyntaxError: unterminated string literal (detected at line 5)"
-        },
-        {
-         "id": "HumanEval/134",
-         "why": "SyntaxError: unterminated string literal (detected at line 21)"
-        },
-        {
-         "id": "HumanEval/51",
-         "why": "ValueError: line 6 of the docstring for __main__.remove_vowels has inconsistent leading whitespace: 'ghijklm\")'"
-        },
-        {
-         "id": "Mbpp/84",
-         "why": "SyntaxError: unterminated string literal (detected at line 1)"
-        },
-        {
-         "id": "HumanEval/147",
-         "why": "SyntaxError: unterminated string literal (detected at line 20)"
-        },
-        {
-         "id": "HumanEval/116",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/146",
-         "why": "SyntaxError: unterminated string literal (detected at line 3)"
-        },
-        {
-         "id": "Mbpp/229",
-         "why": "SyntaxError: unterminated string literal (detected at line 1)"
-        },
-        {
-         "id": "Mbpp/270",
-         "why": "SyntaxError: unterminated string literal (detected at line 1)"
-        }
-       ]
-      },
       "speedup": null
      }
     }
@@ -6302,8 +7351,8 @@ window.BENCH_DATA = {
    "results": {
     "radiance": {
      "stdbench": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 3,
@@ -6380,6 +7429,119 @@ window.BENCH_DATA = {
        ],
        "acceptance": 18.7,
        "mean_len": 2.31
+      },
+      "code": {
+       "summary": {
+        "humaneval": {
+         "passed": 87,
+         "n": 100,
+         "pass1": 0.87,
+         "ci95": [
+          0.79,
+          0.922
+         ],
+         "of": 164,
+         "tps_median": 123.35,
+         "acceptance": 0.66,
+         "mean_len": 5.62
+        },
+        "mbpp": {
+         "passed": 95,
+         "n": 100,
+         "pass1": 0.95,
+         "ci95": [
+          0.888,
+          0.978
+         ],
+         "of": 427,
+         "tps_median": 126.18,
+         "acceptance": 0.655,
+         "mean_len": 5.58
+        }
+       },
+       "benches": [
+        "humaneval",
+        "mbpp"
+       ],
+       "elapsed_s": 5206.6,
+       "code_tokens": 32768,
+       "no_think": false,
+       "sandbox": "bwrap",
+       "truncated": 21,
+       "failed": [
+        {
+         "id": "HumanEval/145",
+         "why": "SyntaxError: unterminated string literal (detected at line 13)"
+        },
+        {
+         "id": "HumanEval/137",
+         "why": "SyntaxError: unterminated string literal (detected at line 28)"
+        },
+        {
+         "id": "HumanEval/124",
+         "why": "SyntaxError: unterminated string literal (detected at line 3)"
+        },
+        {
+         "id": "HumanEval/154",
+         "why": "TypeError: cannot unpack non-iterable ellipsis object"
+        },
+        {
+         "id": "HumanEval/132",
+         "why": "SyntaxError: closing parenthesis ']' does not match opening parenthesis '('"
+        },
+        {
+         "id": "Mbpp/286",
+         "why": "SyntaxError: unterminated string literal (detected at line 1)"
+        },
+        {
+         "id": "HumanEval/102",
+         "why": "SyntaxError: unterminated string literal (detected at line 19)"
+        },
+        {
+         "id": "HumanEval/32",
+         "why": "NameError: name 'poly' is not defined"
+        },
+        {
+         "id": "HumanEval/64",
+         "why": "SyntaxError: unterminated string literal (detected at line 3)"
+        },
+        {
+         "id": "HumanEval/83",
+         "why": "Usage: python script.py <n>"
+        },
+        {
+         "id": "Mbpp/438",
+         "why": "SyntaxError: unterminated string literal (detected at line 1)"
+        },
+        {
+         "id": "HumanEval/134",
+         "why": "SyntaxError: unterminated string literal (detected at line 15)"
+        },
+        {
+         "id": "HumanEval/51",
+         "why": "ValueError: line 6 of the docstring for __main__.remove_vowels has inconsistent leading whitespace: 'ghijklm\")'"
+        },
+        {
+         "id": "Mbpp/84",
+         "why": "SyntaxError: unterminated string literal (detected at line 1)"
+        },
+        {
+         "id": "HumanEval/41",
+         "why": "EOFError: EOF when reading a line"
+        },
+        {
+         "id": "HumanEval/94",
+         "why": "NameError: name '_is_prime' is not defined"
+        },
+        {
+         "id": "Mbpp/229",
+         "why": "SyntaxError: unterminated string literal (detected at line 1)"
+        },
+        {
+         "id": "Mbpp/124",
+         "why": "SyntaxError: unterminated string literal (detected at line 1)"
+        }
+       ]
       },
       "longctx": {
        "lengths": [
@@ -6952,119 +8114,6 @@ window.BENCH_DATA = {
        "answer_tokens": 2048,
        "no_think": false
       },
-      "code": {
-       "summary": {
-        "humaneval": {
-         "passed": 87,
-         "n": 100,
-         "pass1": 0.87,
-         "ci95": [
-          0.79,
-          0.922
-         ],
-         "of": 164,
-         "tps_median": 123.35,
-         "acceptance": 0.66,
-         "mean_len": 5.62
-        },
-        "mbpp": {
-         "passed": 95,
-         "n": 100,
-         "pass1": 0.95,
-         "ci95": [
-          0.888,
-          0.978
-         ],
-         "of": 427,
-         "tps_median": 126.18,
-         "acceptance": 0.655,
-         "mean_len": 5.58
-        }
-       },
-       "benches": [
-        "humaneval",
-        "mbpp"
-       ],
-       "elapsed_s": 5206.6,
-       "code_tokens": 32768,
-       "no_think": false,
-       "sandbox": "bwrap",
-       "truncated": 21,
-       "failed": [
-        {
-         "id": "HumanEval/145",
-         "why": "SyntaxError: unterminated string literal (detected at line 13)"
-        },
-        {
-         "id": "HumanEval/137",
-         "why": "SyntaxError: unterminated string literal (detected at line 28)"
-        },
-        {
-         "id": "HumanEval/124",
-         "why": "SyntaxError: unterminated string literal (detected at line 3)"
-        },
-        {
-         "id": "HumanEval/154",
-         "why": "TypeError: cannot unpack non-iterable ellipsis object"
-        },
-        {
-         "id": "HumanEval/132",
-         "why": "SyntaxError: closing parenthesis ']' does not match opening parenthesis '('"
-        },
-        {
-         "id": "Mbpp/286",
-         "why": "SyntaxError: unterminated string literal (detected at line 1)"
-        },
-        {
-         "id": "HumanEval/102",
-         "why": "SyntaxError: unterminated string literal (detected at line 19)"
-        },
-        {
-         "id": "HumanEval/32",
-         "why": "NameError: name 'poly' is not defined"
-        },
-        {
-         "id": "HumanEval/64",
-         "why": "SyntaxError: unterminated string literal (detected at line 3)"
-        },
-        {
-         "id": "HumanEval/83",
-         "why": "Usage: python script.py <n>"
-        },
-        {
-         "id": "Mbpp/438",
-         "why": "SyntaxError: unterminated string literal (detected at line 1)"
-        },
-        {
-         "id": "HumanEval/134",
-         "why": "SyntaxError: unterminated string literal (detected at line 15)"
-        },
-        {
-         "id": "HumanEval/51",
-         "why": "ValueError: line 6 of the docstring for __main__.remove_vowels has inconsistent leading whitespace: 'ghijklm\")'"
-        },
-        {
-         "id": "Mbpp/84",
-         "why": "SyntaxError: unterminated string literal (detected at line 1)"
-        },
-        {
-         "id": "HumanEval/41",
-         "why": "EOFError: EOF when reading a line"
-        },
-        {
-         "id": "HumanEval/94",
-         "why": "NameError: name '_is_prime' is not defined"
-        },
-        {
-         "id": "Mbpp/229",
-         "why": "SyntaxError: unterminated string literal (detected at line 1)"
-        },
-        {
-         "id": "Mbpp/124",
-         "why": "SyntaxError: unterminated string literal (detected at line 1)"
-        }
-       ]
-      },
       "speedup": null
      }
     }
@@ -7098,8 +8147,8 @@ window.BENCH_DATA = {
    "results": {
     "radiance": {
      "stdbench": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 3,
@@ -7176,6 +8225,71 @@ window.BENCH_DATA = {
        ],
        "acceptance": 49.5,
        "mean_len": 2.49
+      },
+      "code": {
+       "summary": {
+        "humaneval": {
+         "passed": 97,
+         "n": 100,
+         "pass1": 0.97,
+         "ci95": [
+          0.915,
+          0.99
+         ],
+         "of": 164,
+         "tps_median": 177.88,
+         "acceptance": 0.766,
+         "mean_len": 3.3
+        },
+        "mbpp": {
+         "passed": 97,
+         "n": 100,
+         "pass1": 0.97,
+         "ci95": [
+          0.915,
+          0.99
+         ],
+         "of": 427,
+         "tps_median": 170.55,
+         "acceptance": 0.722,
+         "mean_len": 3.16
+        }
+       },
+       "benches": [
+        "humaneval",
+        "mbpp"
+       ],
+       "elapsed_s": 2521.6,
+       "code_tokens": 32768,
+       "no_think": false,
+       "sandbox": "bwrap",
+       "truncated": 6,
+       "failed": [
+        {
+         "id": "HumanEval/145",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/137",
+         "why": "AssertionError"
+        },
+        {
+         "id": "Mbpp/244",
+         "why": "SyntaxError: invalid syntax"
+        },
+        {
+         "id": "Mbpp/84",
+         "why": "SyntaxError: unterminated string literal (detected at line 1)"
+        },
+        {
+         "id": "HumanEval/122",
+         "why": "SyntaxError: invalid syntax"
+        },
+        {
+         "id": "Mbpp/229",
+         "why": "AssertionError"
+        }
+       ]
       },
       "longctx": {
        "lengths": [
@@ -7748,71 +8862,6 @@ window.BENCH_DATA = {
        "answer_tokens": 2048,
        "no_think": false
       },
-      "code": {
-       "summary": {
-        "humaneval": {
-         "passed": 97,
-         "n": 100,
-         "pass1": 0.97,
-         "ci95": [
-          0.915,
-          0.99
-         ],
-         "of": 164,
-         "tps_median": 177.88,
-         "acceptance": 0.766,
-         "mean_len": 3.3
-        },
-        "mbpp": {
-         "passed": 97,
-         "n": 100,
-         "pass1": 0.97,
-         "ci95": [
-          0.915,
-          0.99
-         ],
-         "of": 427,
-         "tps_median": 170.55,
-         "acceptance": 0.722,
-         "mean_len": 3.16
-        }
-       },
-       "benches": [
-        "humaneval",
-        "mbpp"
-       ],
-       "elapsed_s": 2521.6,
-       "code_tokens": 32768,
-       "no_think": false,
-       "sandbox": "bwrap",
-       "truncated": 6,
-       "failed": [
-        {
-         "id": "HumanEval/145",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/137",
-         "why": "AssertionError"
-        },
-        {
-         "id": "Mbpp/244",
-         "why": "SyntaxError: invalid syntax"
-        },
-        {
-         "id": "Mbpp/84",
-         "why": "SyntaxError: unterminated string literal (detected at line 1)"
-        },
-        {
-         "id": "HumanEval/122",
-         "why": "SyntaxError: invalid syntax"
-        },
-        {
-         "id": "Mbpp/229",
-         "why": "AssertionError"
-        }
-       ]
-      },
       "speedup": null
      }
     }
@@ -7846,8 +8895,8 @@ window.BENCH_DATA = {
    "results": {
     "radiance": {
      "stdbench": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 3,
@@ -7924,6 +8973,99 @@ window.BENCH_DATA = {
        ],
        "acceptance": 20.6,
        "mean_len": 2.43
+      },
+      "code": {
+       "summary": {
+        "humaneval": {
+         "passed": 92,
+         "n": 100,
+         "pass1": 0.92,
+         "ci95": [
+          0.85,
+          0.959
+         ],
+         "of": 164,
+         "tps_median": 91.47,
+         "acceptance": 0.598,
+         "mean_len": 5.18
+        },
+        "mbpp": {
+         "passed": 95,
+         "n": 100,
+         "pass1": 0.95,
+         "ci95": [
+          0.888,
+          0.978
+         ],
+         "of": 427,
+         "tps_median": 101.02,
+         "acceptance": 0.581,
+         "mean_len": 5.06
+        }
+       },
+       "benches": [
+        "humaneval",
+        "mbpp"
+       ],
+       "elapsed_s": 8002.4,
+       "code_tokens": 32768,
+       "no_think": false,
+       "sandbox": "bwrap",
+       "truncated": 13,
+       "failed": [
+        {
+         "id": "Mbpp/468",
+         "why": "SyntaxError: unterminated string literal (detected at line 1)"
+        },
+        {
+         "id": "HumanEval/145",
+         "why": "SyntaxError: invalid syntax"
+        },
+        {
+         "id": "HumanEval/11",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/137",
+         "why": "SyntaxError: unterminated string literal (detected at line 25)"
+        },
+        {
+         "id": "HumanEval/132",
+         "why": "SyntaxError: unterminated string literal (detected at line 15)"
+        },
+        {
+         "id": "Mbpp/286",
+         "why": "SyntaxError: unterminated string literal (detected at line 8)"
+        },
+        {
+         "id": "HumanEval/83",
+         "why": "Usage: python script.py <positive integer n>"
+        },
+        {
+         "id": "Mbpp/438",
+         "why": "SyntaxError: unterminated string literal (detected at line 1)"
+        },
+        {
+         "id": "HumanEval/134",
+         "why": "SyntaxError: unterminated string literal (detected at line 15)"
+        },
+        {
+         "id": "Mbpp/454",
+         "why": "SyntaxError: unterminated string literal (detected at line 1)"
+        },
+        {
+         "id": "HumanEval/51",
+         "why": "ValueError: line 6 of the docstring for __main__.remove_vowels has inconsistent leading whitespace: 'ghijklm\")'"
+        },
+        {
+         "id": "HumanEval/116",
+         "why": "SyntaxError: invalid syntax"
+        },
+        {
+         "id": "Mbpp/229",
+         "why": "SyntaxError: unterminated string literal (detected at line 1)"
+        }
+       ]
       },
       "longctx": {
        "lengths": [
@@ -8496,99 +9638,6 @@ window.BENCH_DATA = {
        "answer_tokens": 2048,
        "no_think": false
       },
-      "code": {
-       "summary": {
-        "humaneval": {
-         "passed": 92,
-         "n": 100,
-         "pass1": 0.92,
-         "ci95": [
-          0.85,
-          0.959
-         ],
-         "of": 164,
-         "tps_median": 91.47,
-         "acceptance": 0.598,
-         "mean_len": 5.18
-        },
-        "mbpp": {
-         "passed": 95,
-         "n": 100,
-         "pass1": 0.95,
-         "ci95": [
-          0.888,
-          0.978
-         ],
-         "of": 427,
-         "tps_median": 101.02,
-         "acceptance": 0.581,
-         "mean_len": 5.06
-        }
-       },
-       "benches": [
-        "humaneval",
-        "mbpp"
-       ],
-       "elapsed_s": 8002.4,
-       "code_tokens": 32768,
-       "no_think": false,
-       "sandbox": "bwrap",
-       "truncated": 13,
-       "failed": [
-        {
-         "id": "Mbpp/468",
-         "why": "SyntaxError: unterminated string literal (detected at line 1)"
-        },
-        {
-         "id": "HumanEval/145",
-         "why": "SyntaxError: invalid syntax"
-        },
-        {
-         "id": "HumanEval/11",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/137",
-         "why": "SyntaxError: unterminated string literal (detected at line 25)"
-        },
-        {
-         "id": "HumanEval/132",
-         "why": "SyntaxError: unterminated string literal (detected at line 15)"
-        },
-        {
-         "id": "Mbpp/286",
-         "why": "SyntaxError: unterminated string literal (detected at line 8)"
-        },
-        {
-         "id": "HumanEval/83",
-         "why": "Usage: python script.py <positive integer n>"
-        },
-        {
-         "id": "Mbpp/438",
-         "why": "SyntaxError: unterminated string literal (detected at line 1)"
-        },
-        {
-         "id": "HumanEval/134",
-         "why": "SyntaxError: unterminated string literal (detected at line 15)"
-        },
-        {
-         "id": "Mbpp/454",
-         "why": "SyntaxError: unterminated string literal (detected at line 1)"
-        },
-        {
-         "id": "HumanEval/51",
-         "why": "ValueError: line 6 of the docstring for __main__.remove_vowels has inconsistent leading whitespace: 'ghijklm\")'"
-        },
-        {
-         "id": "HumanEval/116",
-         "why": "SyntaxError: invalid syntax"
-        },
-        {
-         "id": "Mbpp/229",
-         "why": "SyntaxError: unterminated string literal (detected at line 1)"
-        }
-       ]
-      },
       "speedup": null
      }
     }
@@ -8622,8 +9671,8 @@ window.BENCH_DATA = {
    "results": {
     "radiance": {
      "stdbench": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 3,
@@ -8700,6 +9749,71 @@ window.BENCH_DATA = {
        ],
        "acceptance": 20.6,
        "mean_len": 2.43
+      },
+      "code": {
+       "summary": {
+        "humaneval": {
+         "passed": 22,
+         "n": 26,
+         "pass1": 0.846,
+         "ci95": [
+          0.665,
+          0.939
+         ],
+         "of": 164,
+         "tps_median": 88.6,
+         "acceptance": null,
+         "mean_len": null
+        },
+        "mbpp": {
+         "passed": 24,
+         "n": 26,
+         "pass1": 0.923,
+         "ci95": [
+          0.759,
+          0.979
+         ],
+         "of": 427,
+         "tps_median": 99.32,
+         "acceptance": null,
+         "mean_len": null
+        }
+       },
+       "benches": [
+        "humaneval",
+        "mbpp"
+       ],
+       "elapsed_s": 7714.1,
+       "code_tokens": 65536,
+       "no_think": false,
+       "sandbox": "bwrap",
+       "truncated": 6,
+       "failed": [
+        {
+         "id": "Mbpp/468",
+         "why": "SyntaxError: unterminated string literal (detected at line 1)"
+        },
+        {
+         "id": "HumanEval/145",
+         "why": "SyntaxError: invalid syntax"
+        },
+        {
+         "id": "HumanEval/11",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/137",
+         "why": "SyntaxError: unterminated string literal (detected at line 25)"
+        },
+        {
+         "id": "HumanEval/132",
+         "why": "SyntaxError: unterminated string literal (detected at line 15)"
+        },
+        {
+         "id": "Mbpp/286",
+         "why": "SyntaxError: unterminated string literal (detected at line 8)"
+        }
+       ]
       },
       "longctx": {
        "lengths": [
@@ -9378,71 +10492,6 @@ window.BENCH_DATA = {
        "answer_tokens": 512,
        "no_think": false
       },
-      "code": {
-       "summary": {
-        "humaneval": {
-         "passed": 22,
-         "n": 26,
-         "pass1": 0.846,
-         "ci95": [
-          0.665,
-          0.939
-         ],
-         "of": 164,
-         "tps_median": 88.6,
-         "acceptance": null,
-         "mean_len": null
-        },
-        "mbpp": {
-         "passed": 24,
-         "n": 26,
-         "pass1": 0.923,
-         "ci95": [
-          0.759,
-          0.979
-         ],
-         "of": 427,
-         "tps_median": 99.32,
-         "acceptance": null,
-         "mean_len": null
-        }
-       },
-       "benches": [
-        "humaneval",
-        "mbpp"
-       ],
-       "elapsed_s": 7714.1,
-       "code_tokens": 65536,
-       "no_think": false,
-       "sandbox": "bwrap",
-       "truncated": 6,
-       "failed": [
-        {
-         "id": "Mbpp/468",
-         "why": "SyntaxError: unterminated string literal (detected at line 1)"
-        },
-        {
-         "id": "HumanEval/145",
-         "why": "SyntaxError: invalid syntax"
-        },
-        {
-         "id": "HumanEval/11",
-         "why": "AssertionError"
-        },
-        {
-         "id": "HumanEval/137",
-         "why": "SyntaxError: unterminated string literal (detected at line 25)"
-        },
-        {
-         "id": "HumanEval/132",
-         "why": "SyntaxError: unterminated string literal (detected at line 15)"
-        },
-        {
-         "id": "Mbpp/286",
-         "why": "SyntaxError: unterminated string literal (detected at line 8)"
-        }
-       ]
-      },
       "speedup": null
      }
     }
@@ -9504,8 +10553,8 @@ window.BENCH_DATA = {
    "results": {
     "radiance": {
      "baseline": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -9594,8 +10643,8 @@ window.BENCH_DATA = {
     },
     "radiance_i8": {
      "baseline": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -9752,8 +10801,8 @@ window.BENCH_DATA = {
    "results": {
     "radiance_210w": {
      "baseline": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -9840,8 +10889,8 @@ window.BENCH_DATA = {
       "speedup": 1.0
      },
      "lang4096": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 2,
@@ -9918,8 +10967,8 @@ window.BENCH_DATA = {
     },
     "referenz_300w": {
      "baseline": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -10136,8 +11185,8 @@ window.BENCH_DATA = {
    "results": {
     "llamacpp_q8": {
      "baseline": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "ctx128k": {
         "n": 3,
@@ -10218,8 +11267,8 @@ window.BENCH_DATA = {
       "speedup": 1.0
      },
      "mtp2": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "ctx32k": {
         "n": 3,
@@ -10260,8 +11309,8 @@ window.BENCH_DATA = {
     },
     "radiance_w8a8": {
      "baseline": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "ctx128k": {
         "n": 3,
@@ -10433,8 +11482,8 @@ window.BENCH_DATA = {
    "results": {
     "radiance27": {
      "baseline": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -10523,8 +11572,8 @@ window.BENCH_DATA = {
     },
     "radiance27_262k": {
      "baseline": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -10613,8 +11662,8 @@ window.BENCH_DATA = {
     },
     "radiance_flashnext": {
      "baseline": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -10703,8 +11752,8 @@ window.BENCH_DATA = {
     },
     "radiance_flashnext_disk": {
      "baseline": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -10793,8 +11842,8 @@ window.BENCH_DATA = {
     },
     "radiance_flashnext_disk_exact": {
      "baseline": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -10968,8 +12017,8 @@ window.BENCH_DATA = {
    "results": {
     "q6-rocm-layer": {
      "baseline": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -11058,8 +12107,8 @@ window.BENCH_DATA = {
     },
     "q6-rocm-tensor": {
      "baseline": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -11146,8 +12195,8 @@ window.BENCH_DATA = {
       "speedup": 1.0
      },
      "mtp2": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -11236,8 +12285,8 @@ window.BENCH_DATA = {
     },
     "q6-vulkan-layer": {
      "baseline": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -11326,8 +12375,8 @@ window.BENCH_DATA = {
     },
     "q6-vulkan-single": {
      "baseline": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -11416,8 +12465,8 @@ window.BENCH_DATA = {
     },
     "q8-rocm-tensor": {
      "mtp2": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -11573,8 +12622,8 @@ window.BENCH_DATA = {
    "results": {
     "einzeln": {
      "agent": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "lang": {
         "n": 2,
@@ -11611,8 +12660,8 @@ window.BENCH_DATA = {
       "speedup": null
      },
      "coder": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "lang": {
         "n": 2,
@@ -11651,8 +12700,8 @@ window.BENCH_DATA = {
     },
     "gleichzeitig": {
      "agent": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "lang": {
         "n": 2,
@@ -11689,8 +12738,8 @@ window.BENCH_DATA = {
       "speedup": null
      },
      "coder": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "lang": {
         "n": 2,
@@ -11798,8 +12847,8 @@ window.BENCH_DATA = {
    "results": {
     "einzeln": {
      "agent": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -11886,8 +12935,8 @@ window.BENCH_DATA = {
       "speedup": null
      },
      "coder": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -11976,8 +13025,8 @@ window.BENCH_DATA = {
     },
     "gleichzeitig": {
      "agent": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -12064,8 +13113,8 @@ window.BENCH_DATA = {
       "speedup": null
      },
      "coder": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -12224,8 +13273,8 @@ window.BENCH_DATA = {
    "results": {
     "q6": {
      "baseline": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -12312,8 +13361,8 @@ window.BENCH_DATA = {
       "speedup": 1.0
      },
      "mtp2": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -12402,8 +13451,8 @@ window.BENCH_DATA = {
     },
     "q8": {
      "baseline": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -12490,8 +13539,8 @@ window.BENCH_DATA = {
       "speedup": 1.0
      },
      "mtp2": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -12649,8 +13698,8 @@ window.BENCH_DATA = {
    "results": {
     "ctx128k": {
      "mtp2": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "lang": {
         "n": 4,
@@ -12693,8 +13742,8 @@ window.BENCH_DATA = {
     },
     "ctx192k": {
      "mtp2": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "lang": {
         "n": 4,
@@ -12737,8 +13786,8 @@ window.BENCH_DATA = {
     },
     "ctx256k": {
      "mtp2": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "lang": {
         "n": 4,
@@ -12781,8 +13830,8 @@ window.BENCH_DATA = {
     },
     "ctx64k": {
      "mtp2": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "lang": {
         "n": 4,
@@ -12913,8 +13962,8 @@ window.BENCH_DATA = {
    "results": {
     "layer": {
      "baseline": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -13001,8 +14050,8 @@ window.BENCH_DATA = {
       "speedup": 1.0
      },
      "mtp2": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -13091,8 +14140,8 @@ window.BENCH_DATA = {
     },
     "layer-p2p": {
      "baseline": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -13179,8 +14228,8 @@ window.BENCH_DATA = {
       "speedup": 1.0
      },
      "mtp2": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -13269,8 +14318,8 @@ window.BENCH_DATA = {
     },
     "single": {
      "baseline": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -13357,8 +14406,8 @@ window.BENCH_DATA = {
       "speedup": 1.0
      },
      "mtp2": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -13447,8 +14496,8 @@ window.BENCH_DATA = {
     },
     "tensor": {
      "baseline": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -13535,8 +14584,8 @@ window.BENCH_DATA = {
       "speedup": 1.0
      },
      "mtp2": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -13625,8 +14674,8 @@ window.BENCH_DATA = {
     },
     "tensor-p2p": {
      "baseline": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -13713,8 +14762,8 @@ window.BENCH_DATA = {
       "speedup": 1.0
      },
      "mtp2": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -13803,8 +14852,8 @@ window.BENCH_DATA = {
     },
     "tensor-p2p0": {
      "mtp2": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -13964,8 +15013,8 @@ window.BENCH_DATA = {
    "results": {
     "layer": {
      "baseline": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -14052,8 +15101,8 @@ window.BENCH_DATA = {
       "speedup": 1.0
      },
      "mtp2": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -14142,8 +15191,8 @@ window.BENCH_DATA = {
     },
     "single": {
      "baseline": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -14230,8 +15279,8 @@ window.BENCH_DATA = {
       "speedup": 1.0
      },
      "mtp2": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -14320,8 +15369,8 @@ window.BENCH_DATA = {
     },
     "tensor": {
      "baseline": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -14408,8 +15457,8 @@ window.BENCH_DATA = {
       "speedup": 1.0
      },
      "mtp2": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -14562,8 +15611,8 @@ window.BENCH_DATA = {
    "results": {
     "router": {
      "mtp2": {
-      "status": "ok",
       "vram_gib": null,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -14652,8 +15701,8 @@ window.BENCH_DATA = {
     },
     "vulkan-p1": {
      "baseline": {
-      "status": "ok",
       "vram_gib": 30.75,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -14740,8 +15789,8 @@ window.BENCH_DATA = {
       "speedup": 1.0
      },
      "mtp2": {
-      "status": "ok",
       "vram_gib": 31.42,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -14933,8 +15982,8 @@ window.BENCH_DATA = {
    "results": {
     "new-p1": {
      "baseline": {
-      "status": "ok",
       "vram_gib": 28.36,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -15021,8 +16070,8 @@ window.BENCH_DATA = {
       "speedup": 1.0
      },
      "mtp2": {
-      "status": "ok",
       "vram_gib": 30.3,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -15111,8 +16160,8 @@ window.BENCH_DATA = {
     },
     "new-p1-kvu": {
      "mtp2": {
-      "status": "ok",
       "vram_gib": 30.3,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -15201,8 +16250,8 @@ window.BENCH_DATA = {
     },
     "new-p2": {
      "mtp2": {
-      "status": "ok",
       "vram_gib": 29.85,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -15291,8 +16340,8 @@ window.BENCH_DATA = {
     },
     "new-p2-preset": {
      "mtp2": {
-      "status": "ok",
       "vram_gib": 29.77,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -15381,8 +16430,8 @@ window.BENCH_DATA = {
     },
     "new-p3-kvu": {
      "mtp2": {
-      "status": "ok",
       "vram_gib": 29.34,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -15471,8 +16520,8 @@ window.BENCH_DATA = {
     },
     "new-p3-nokvu": {
      "mtp2": {
-      "status": "ok",
       "vram_gib": 29.33,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -15561,8 +16610,8 @@ window.BENCH_DATA = {
     },
     "new-p3-preset": {
      "mtp2": {
-      "status": "ok",
       "vram_gib": 29.12,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -15651,8 +16700,8 @@ window.BENCH_DATA = {
     },
     "old-p1": {
      "mtp2": {
-      "status": "ok",
       "vram_gib": 30.3,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -15741,8 +16790,8 @@ window.BENCH_DATA = {
     },
     "old-p3": {
      "mtp2": {
-      "status": "ok",
       "vram_gib": 29.34,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -15913,8 +16962,8 @@ window.BENCH_DATA = {
    "results": {
     "vulkan": {
      "baseline": {
-      "status": "ok",
       "vram_gib": 28.43,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -16001,8 +17050,8 @@ window.BENCH_DATA = {
       "speedup": 1.0
      },
      "mtp1": {
-      "status": "ok",
       "vram_gib": 30.56,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -16089,8 +17138,8 @@ window.BENCH_DATA = {
       "speedup": 1.531
      },
      "mtp2": {
-      "status": "ok",
       "vram_gib": 30.7,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -16177,8 +17226,8 @@ window.BENCH_DATA = {
       "speedup": 1.889
      },
      "mtp3": {
-      "status": "ok",
       "vram_gib": 30.85,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -16267,8 +17316,8 @@ window.BENCH_DATA = {
     },
     "vulkan-p2": {
      "baseline": {
-      "status": "ok",
       "vram_gib": 28.51,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -16355,8 +17404,8 @@ window.BENCH_DATA = {
       "speedup": 1.0
      },
      "mtp1": {
-      "status": "ok",
       "vram_gib": 30.77,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -16443,8 +17492,8 @@ window.BENCH_DATA = {
       "speedup": 1.527
      },
      "mtp2": {
-      "status": "ok",
       "vram_gib": 31.07,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -16533,8 +17582,8 @@ window.BENCH_DATA = {
     },
     "vulkan-p3": {
      "baseline": {
-      "status": "ok",
       "vram_gib": 28.71,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -16621,8 +17670,8 @@ window.BENCH_DATA = {
       "speedup": 1.0
      },
      "mtp1": {
-      "status": "ok",
       "vram_gib": 31.15,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -16709,8 +17758,8 @@ window.BENCH_DATA = {
       "speedup": 1.529
      },
      "mtp2": {
-      "status": "ok",
       "vram_gib": 30.99,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -16877,8 +17926,8 @@ window.BENCH_DATA = {
    "results": {
     "rocm": {
      "baseline": {
-      "status": "ok",
       "vram_gib": 30.95,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -16965,25 +18014,25 @@ window.BENCH_DATA = {
       "speedup": 1.0
      },
      "mtp1": {
+      "vram_gib": null,
       "status": "failed",
-      "error": "allocating 2647.04 MiB on device 0: cudaMalloc failed: out of memory",
-      "vram_gib": null
+      "error": "allocating 2647.04 MiB on device 0: cudaMalloc failed: out of memory"
      },
      "mtp2": {
+      "vram_gib": null,
       "status": "failed",
-      "error": "allocating 2647.04 MiB on device 0: cudaMalloc failed: out of memory",
-      "vram_gib": null
+      "error": "allocating 2647.04 MiB on device 0: cudaMalloc failed: out of memory"
      },
      "mtp3": {
+      "vram_gib": null,
       "status": "failed",
-      "error": "allocating 2647.04 MiB on device 0: cudaMalloc failed: out of memory",
-      "vram_gib": null
+      "error": "allocating 2647.04 MiB on device 0: cudaMalloc failed: out of memory"
      }
     },
     "rocm-fit": {
      "baseline": {
-      "status": "ok",
       "vram_gib": 28.28,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -17070,8 +18119,8 @@ window.BENCH_DATA = {
       "speedup": 1.0
      },
      "mtp1": {
-      "status": "ok",
       "vram_gib": 31.61,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -17158,8 +18207,8 @@ window.BENCH_DATA = {
       "speedup": 1.249
      },
      "mtp2": {
-      "status": "ok",
       "vram_gib": 31.29,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -17246,8 +18295,8 @@ window.BENCH_DATA = {
       "speedup": 1.235
      },
      "mtp3": {
-      "status": "ok",
       "vram_gib": 31.4,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -17336,8 +18385,8 @@ window.BENCH_DATA = {
     },
     "vulkan": {
      "baseline": {
-      "status": "ok",
       "vram_gib": 30.7,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -17424,8 +18473,8 @@ window.BENCH_DATA = {
       "speedup": 1.0
      },
      "mtp1": {
-      "status": "ok",
       "vram_gib": 31.48,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -17512,8 +18561,8 @@ window.BENCH_DATA = {
       "speedup": 1.306
      },
      "mtp2": {
-      "status": "ok",
       "vram_gib": 31.31,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,
@@ -17600,8 +18649,8 @@ window.BENCH_DATA = {
       "speedup": 1.478
      },
      "mtp3": {
-      "status": "ok",
       "vram_gib": 31.82,
+      "status": "ok",
       "prompts": {
        "code": {
         "n": 4,

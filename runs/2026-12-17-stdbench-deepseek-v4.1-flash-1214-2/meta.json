@@ -1,0 +1,26 @@
+{
+ "id": "2026-12-17-stdbench-deepseek-v4.1-flash-1214-2",
+ "title": "stdbench: deepseek-v4.1-flash-1214",
+ "date": "2026-12-17",
+ "timestamp": "2026-12-17T17:44+01:00",
+ "question": "Standardtest (stdbench) fuer deepseek-v4.1-flash-1214, gestartet im Router-Tab Benchmark.",
+ "model": {
+  "Modell": "deepseek-v4.1-flash-1214",
+  "Engine": "radiance"
+ },
+ "method": {
+  "Werkzeug": "tools/stdbench.py ueber den llm-router (Admin-Key, Port des Routers)",
+  "Teile": "speed,ctx,code",
+  "Langkontext": "4096,16384,32768,65536,131072",
+  "Coding max_tokens": "32768",
+  "Zeitlimit": "ohne",
+  "Thinking": "an"
+ },
+ "cmdline": "python3 tools/stdbench.py --run runs/2026-12-17-stdbench-deepseek-v4.1-flash-1214-2 --backend radiance --cfg stdbench --parts speed,ctx,code --lengths 4096,16384,32768,65536,131072 --budget 0 --code-tokens 32768 --code-limit 100 --tasks core --url http://127.0.0.1:8951 --model deepseek-v4.1-flash-1214",
+ "backends": {
+  "radiance": {
+   "label": "deepseek-v4.1-flash-1214",
+   "detail": "ueber den llm-router"
+  }
+ }
+}
