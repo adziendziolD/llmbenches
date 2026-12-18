@@ -1,0 +1,26 @@
+{
+ "id": "2026-12-18-stdbench-mistral-5-nano",
+ "title": "stdbench: mistral-5-nano",
+ "date": "2026-12-18",
+ "timestamp": "2026-12-18T12:21+01:00",
+ "question": "Standardtest (stdbench) fuer mistral-5-nano, gestartet im Router-Tab Benchmark.",
+ "model": {
+  "Modell": "mistral-5-nano",
+  "Engine": "radiance"
+ },
+ "method": {
+  "Werkzeug": "tools/stdbench.py ueber den llm-router (Admin-Key, Port des Routers)",
+  "Teile": "speed,ctx,code",
+  "Langkontext": "4096,16384,32768,65536,131072",
+  "Coding max_tokens": "32768",
+  "Zeitlimit": "ohne",
+  "Thinking": "an"
+ },
+ "cmdline": "python3 tools/stdbench.py --run runs/2026-12-18-stdbench-mistral-5-nano --backend radiance --cfg stdbench --parts speed,ctx,code --lengths 4096,16384,32768,65536,131072 --budget 0 --code-tokens 32768 --code-limit 100 --tasks core --url http://127.0.0.1:8951 --model mistral-5-nano",
+ "backends": {
+  "radiance": {
+   "label": "mistral-5-nano",
+   "detail": "ueber den llm-router"
+  }
+ }
+}

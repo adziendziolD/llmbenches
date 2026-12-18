@@ -1,6 +1,743 @@
 {
- "generated": "2026-12-17T19:32:02+01:00",
+ "generated": "2026-12-18T13:12:26+01:00",
  "runs": [
+  {
+   "id": "2026-12-18-stdbench-mistral-5-nano",
+   "title": "stdbench: mistral-5-nano",
+   "date": "2026-12-18",
+   "timestamp": "2026-12-18T12:21+01:00",
+   "question": "Standardtest (stdbench) fuer mistral-5-nano, gestartet im Router-Tab Benchmark.",
+   "model": {
+    "Modell": "mistral-5-nano",
+    "Engine": "radiance"
+   },
+   "method": {
+    "Werkzeug": "tools/stdbench.py ueber den llm-router (Admin-Key, Port des Routers)",
+    "Teile": "speed,ctx,code",
+    "Langkontext": "4096,16384,32768,65536,131072",
+    "Coding max_tokens": "32768",
+    "Zeitlimit": "ohne",
+    "Thinking": "an"
+   },
+   "cmdline": "python3 tools/stdbench.py --run runs/2026-12-18-stdbench-mistral-5-nano --backend radiance --cfg stdbench --parts speed,ctx,code --lengths 4096,16384,32768,65536,131072 --budget 0 --code-tokens 32768 --code-limit 100 --tasks core --url http://127.0.0.1:8951 --model mistral-5-nano",
+   "backends": {
+    "radiance": {
+     "label": "mistral-5-nano",
+     "detail": "ueber den llm-router"
+    }
+   },
+   "results": {
+    "radiance": {
+     "stdbench": {
+      "vram_gib": null,
+      "status": "ok",
+      "prompts": {
+       "code": {
+        "n": 3,
+        "min": 115.43,
+        "median": 115.97,
+        "max": 117.03,
+        "mean": 116.14,
+        "spread_pct": 1.4,
+        "values": [
+         115.97,
+         115.43,
+         117.03
+        ],
+        "acceptance": 59.4,
+        "mean_len": 2.19,
+        "pred_n": 256,
+        "prompt_tps": 920.0,
+        "speedup": null
+       },
+       "prosa": {
+        "n": 3,
+        "min": 94.58,
+        "median": 95.16,
+        "max": 95.28,
+        "mean": 95.0,
+        "spread_pct": 0.7,
+        "values": [
+         94.58,
+         95.16,
+         95.28
+        ],
+        "acceptance": 38.3,
+        "mean_len": 1.77,
+        "pred_n": 256,
+        "prompt_tps": 951.1,
+        "speedup": null
+       },
+       "reasoning": {
+        "n": 3,
+        "min": 121.66,
+        "median": 122.34,
+        "max": 122.63,
+        "mean": 122.21,
+        "spread_pct": 0.8,
+        "values": [
+         121.66,
+         122.63,
+         122.34
+        ],
+        "acceptance": 64.9,
+        "mean_len": 2.29,
+        "pred_n": 256,
+        "prompt_tps": 1259.7,
+        "speedup": null
+       }
+      },
+      "overall": {
+       "n": 9,
+       "min": 94.58,
+       "median": 115.97,
+       "max": 122.63,
+       "mean": 111.12,
+       "spread_pct": 24.2,
+       "values": [
+        115.97,
+        115.43,
+        117.03,
+        94.58,
+        95.16,
+        95.28,
+        121.66,
+        122.63,
+        122.34
+       ],
+       "acceptance": 52.8,
+       "mean_len": 2.05
+      },
+      "code": {
+       "summary": {
+        "humaneval": {
+         "passed": 97,
+         "n": 100,
+         "pass1": 0.97,
+         "ci95": [
+          0.915,
+          0.99
+         ],
+         "of": 164,
+         "tps_median": 105.12,
+         "acceptance": 0.658,
+         "mean_len": 2.31
+        },
+        "mbpp": {
+         "passed": 100,
+         "n": 100,
+         "pass1": 1.0,
+         "ci95": [
+          0.963,
+          1.0
+         ],
+         "of": 427,
+         "tps_median": 103.21,
+         "acceptance": 0.634,
+         "mean_len": 2.26
+        }
+       },
+       "benches": [
+        "humaneval",
+        "mbpp"
+       ],
+       "mbpp_extractor": "prompt-entry-v1",
+       "elapsed_s": 2397.7,
+       "code_tokens": 32768,
+       "no_think": false,
+       "sandbox": "bwrap",
+       "truncated": 1,
+       "failed": [
+        {
+         "id": "HumanEval/145",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/38",
+         "why": "AssertionError"
+        },
+        {
+         "id": "HumanEval/51",
+         "why": "ValueError: line 6 of the docstring for __main__.remove_vowels has inconsistent leading whitespace: 'ghijklm\")'"
+        }
+       ]
+      },
+      "longctx": {
+       "lengths": [
+        4096,
+        16384,
+        32768,
+        65536,
+        131072
+       ],
+       "tasks_order": [
+        "niah_single_2@10",
+        "niah_single_2@50",
+        "niah_single_2@90",
+        "niah_multikey_1",
+        "niah_multivalue",
+        "niah_multiquery",
+        "vt"
+       ],
+       "scaling": [
+        {
+         "target": 4096,
+         "prompt_n": 4215,
+         "prompt_tps": 6694.26,
+         "ttft_ms": 629.64,
+         "tps": 96.83,
+         "error": null,
+         "skipped": null,
+         "acceptance": 0.449
+        },
+        {
+         "target": 16384,
+         "prompt_n": 16775,
+         "prompt_tps": 6835.98,
+         "ttft_ms": 2453.93,
+         "tps": 96.84,
+         "error": null,
+         "skipped": null,
+         "acceptance": 0.485
+        },
+        {
+         "target": 32768,
+         "prompt_n": 33609,
+         "prompt_tps": 6633.18,
+         "ttft_ms": 5066.8,
+         "tps": 90.58,
+         "error": null,
+         "skipped": null,
+         "acceptance": 0.455
+        },
+        {
+         "target": 65536,
+         "prompt_n": 63842,
+         "prompt_tps": 6217.32,
+         "ttft_ms": 10268.4,
+         "tps": 89.14,
+         "error": null,
+         "skipped": null,
+         "acceptance": 0.485
+        },
+        {
+         "target": 131072,
+         "prompt_n": 135602,
+         "prompt_tps": 5406.15,
+         "ttft_ms": 25082.9,
+         "tps": 83.29,
+         "error": null,
+         "skipped": null,
+         "acceptance": 0.634
+        }
+       ],
+       "tasks": {
+        "niah_single_2@50": {
+         "4096": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 4306,
+          "from_reasoning": false,
+          "answer": "The special magic number for colossal-badge mentioned in the provided text is **5614226**.",
+          "expected": [
+           "5614226"
+          ]
+         },
+         "16384": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 17136,
+          "from_reasoning": false,
+          "answer": "The special magic number for damp-violin mentioned in the provided text is 2719583.",
+          "expected": [
+           "2719583"
+          ]
+         },
+         "32768": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 32054,
+          "from_reasoning": false,
+          "answer": "The special magic number for sparkling-butter mentioned in the provided text is 8078673.",
+          "expected": [
+           "8078673"
+          ]
+         },
+         "65536": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 68456,
+          "from_reasoning": false,
+          "answer": "The special magic number for cheerful-dolphin mentioned in the provided text is 4903402.",
+          "expected": [
+           "4903402"
+          ]
+         },
+         "131072": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 133613,
+          "from_reasoning": false,
+          "answer": "The special magic number for alive-rabbit mentioned in the provided text is 4335942.",
+          "expected": [
+           "4335942"
+          ]
+         }
+        },
+        "niah_multikey_1": {
+         "4096": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 4152,
+          "from_reasoning": false,
+          "answer": "The special magic number for sparkling-meadow mentioned in the provided text is 3678638.",
+          "expected": [
+           "3678638"
+          ]
+         },
+         "16384": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 15967,
+          "from_reasoning": false,
+          "answer": "The special magic number for angry-valley mentioned in the provided text is 5918715.",
+          "expected": [
+           "5918715"
+          ]
+         },
+         "32768": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 33234,
+          "from_reasoning": false,
+          "answer": "The special magic number for magnificent-cloud mentioned in the provided text is 2197935.",
+          "expected": [
+           "2197935"
+          ]
+         },
+         "65536": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 67427,
+          "from_reasoning": false,
+          "answer": "The special magic number for noisy-ferry mentioned in the provided text is 9375710.",
+          "expected": [
+           "9375710"
+          ]
+         },
+         "131072": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 137734,
+          "from_reasoning": false,
+          "answer": "The special magic number for damp-piano mentioned in the provided text is 3684052.",
+          "expected": [
+           "3684052"
+          ]
+         }
+        },
+        "niah_multivalue": {
+         "4096": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 4634,
+          "from_reasoning": false,
+          "answer": "The special magic numbers for lively-camera mentioned in the provided text are **7022674, 2556017, 7374122, and 2622631**.",
+          "expected": [
+           "2556017",
+           "7374122",
+           "2622631",
+           "7022674"
+          ]
+         },
+         "16384": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 16849,
+          "from_reasoning": false,
+          "answer": "The special magic numbers for hollow-bucket mentioned in the provided text are: **7377459, 5663623, 4905582, and 2694522**.",
+          "expected": [
+           "4905582",
+           "2694522",
+           "7377459",
+           "5663623"
+          ]
+         },
+         "32768": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 32081,
+          "from_reasoning": false,
+          "answer": "The special magic numbers for grumpy-squirrel mentioned in the provided text are 4842788, 4684531, 6440561, and 1938483.",
+          "expected": [
+           "4684531",
+           "6440561",
+           "1938483",
+           "4842788"
+          ]
+         },
+         "65536": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 67252,
+          "from_reasoning": false,
+          "answer": "The special magic numbers for steep-pocket mentioned in the provided text are: 5408072, 8187926, 7700828, and 7073292.",
+          "expected": [
+           "5408072",
+           "8187926",
+           "7700828",
+           "7073292"
+          ]
+         },
+         "131072": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 131001,
+          "from_reasoning": false,
+          "answer": "The special magic numbers for quaint-planet mentioned in the provided text are: 2921859, 5476583, 5218028, and 1192619.",
+          "expected": [
+           "5218028",
+           "1192619",
+           "2921859",
+           "5476583"
+          ]
+         }
+        },
+        "niah_multiquery": {
+         "4096": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 4256,
+          "from_reasoning": false,
+          "answer": "The special magic numbers for colossal-fountain, panicky-cloud, proud-anchor, and graceful-pepper mentioned in the provided text are:\n\n- **colossal-fountain:** 3997281\n- **panicky-cloud:** 9517485\n- **proud-anchor:** 2785277\n- **graceful-pepper:** 6007072",
+          "expected": [
+           "3997281",
+           "9517485",
+           "2785277",
+           "6007072"
+          ]
+         },
+         "16384": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 16157,
+          "from_reasoning": false,
+          "answer": "The special magic numbers for sparkling-walrus, fierce-tunnel, icy-magnet, and zany-tablet mentioned in the provided text are: **sparkling-walrus: 7264956; fierce-tunnel: 8350099; icy-magnet: 9683481; zany-tablet: 8574680.**",
+          "expected": [
+           "7264956",
+           "8350099",
+           "9683481",
+           "8574680"
+          ]
+         },
+         "32768": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 33514,
+          "from_reasoning": false,
+          "answer": "The special magic numbers for bewildered-tiger, witty-stadium, clever-blanket, and noisy-valley mentioned in the provided text are:\n\n- **bewildered-tiger**: 6692553\n- **witty-stadium**: 2833230\n- **clever-blanket**: 5171761\n- **noisy-valley**: 4214348",
+          "expected": [
+           "6692553",
+           "2833230",
+           "5171761",
+           "4214348"
+          ]
+         },
+         "65536": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 68612,
+          "from_reasoning": false,
+          "answer": "The special magic numbers for fancy-fountain, foolish-blanket, tame-violin, and sparkling-blanket mentioned in the provided text are:\n\n- **fancy-fountain**: 6261415\n- **foolish-blanket**: 1959074\n- **tame-violin**: 1841248\n- **sparkling-blanket**: 8999183",
+          "expected": [
+           "6261415",
+           "1959074",
+           "1841248",
+           "8999183"
+          ]
+         },
+         "131072": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 137679,
+          "from_reasoning": false,
+          "answer": "The special magic numbers for vast-radar, clever-bridge, silly-dolphin, and rustic-feather mentioned in the provided text are:\n\n*   **vast-radar:** 3222252\n*   **clever-bridge:** 6855396\n*   **silly-dolphin:** 2154126\n*   **rustic-feather:** 5098412",
+          "expected": [
+           "3222252",
+           "6855396",
+           "2154126",
+           "5098412"
+          ]
+         }
+        },
+        "niah_single_2@10": {
+         "4096": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 4067,
+          "from_reasoning": false,
+          "answer": "The special magic number for rustic-shadow mentioned in the provided text is 4337174.",
+          "expected": [
+           "4337174"
+          ]
+         },
+         "16384": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 17788,
+          "from_reasoning": false,
+          "answer": "The special magic number for glamorous-dragon mentioned in the provided text is 2074176.",
+          "expected": [
+           "2074176"
+          ]
+         },
+         "32768": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 34449,
+          "from_reasoning": false,
+          "answer": "The special magic number for silly-needle mentioned in the provided text is 3351868.",
+          "expected": [
+           "3351868"
+          ]
+         },
+         "65536": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 68375,
+          "from_reasoning": false,
+          "answer": "The special magic number for silent-cloud mentioned in the provided text is 1954280.",
+          "expected": [
+           "1954280"
+          ]
+         },
+         "131072": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 138434,
+          "from_reasoning": false,
+          "answer": "The special magic number for helpful-cloud mentioned in the provided text is 8351517.",
+          "expected": [
+           "8351517"
+          ]
+         }
+        },
+        "niah_single_2@90": {
+         "4096": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 4278,
+          "from_reasoning": false,
+          "answer": "The special magic number for mighty-whistle mentioned in the provided text is 3710343.",
+          "expected": [
+           "3710343"
+          ]
+         },
+         "16384": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 17903,
+          "from_reasoning": false,
+          "answer": "The special magic number for agreeable-rocket mentioned in the provided text is 4860684.",
+          "expected": [
+           "4860684"
+          ]
+         },
+         "32768": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 33743,
+          "from_reasoning": false,
+          "answer": "The special magic number for faithful-flute mentioned in the provided text is 8761611.",
+          "expected": [
+           "8761611"
+          ]
+         },
+         "65536": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 68721,
+          "from_reasoning": false,
+          "answer": "The special magic number for careful-cottage mentioned in the provided text is 2149597.",
+          "expected": [
+           "2149597"
+          ]
+         },
+         "131072": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 128463,
+          "from_reasoning": false,
+          "answer": "The special magic number for hungry-shovel mentioned in the provided text is 9874152.",
+          "expected": [
+           "9874152"
+          ]
+         }
+        },
+        "vt": {
+         "4096": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 4120,
+          "from_reasoning": false,
+          "answer": "Answer: According to the chain(s) of variable assignment in the text above, 5 variables are assigned the value 96474, they are: JHBHS, CCXPC, YRYEE, PADLZ, and YQATK.",
+          "expected": [
+           "JHBHS",
+           "CCXPC",
+           "YRYEE",
+           "PADLZ",
+           "YQATK"
+          ]
+         },
+         "16384": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 16405,
+          "from_reasoning": false,
+          "answer": "Answer: According to the chain(s) of variable assignment in the text above, 5 variables are assigned the value 71993, they are: **CQHIV, SSPHZ, HACWU, PGREX, and BHCBK**.\n\nThe chain is: `CQHIV = 71993` → `SSPHZ = CQHIV` → `HACWU = SSPHZ` → `PGREX = HACWU` → `BHCBK = PGREX`.",
+          "expected": [
+           "CQHIV",
+           "SSPHZ",
+           "HACWU",
+           "PGREX",
+           "BHCBK"
+          ]
+         },
+         "32768": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 32797,
+          "from_reasoning": false,
+          "answer": "Answer: According to the chain(s) of variable assignment in the text above, 5 variables are assigned the value 69638, they are: **YHFNP, BURAC, MAMIZ, PGMBF, and COZRD**.",
+          "expected": [
+           "YHFNP",
+           "BURAC",
+           "MAMIZ",
+           "PGMBF",
+           "COZRD"
+          ]
+         },
+         "65536": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 65561,
+          "from_reasoning": false,
+          "answer": "Answer: According to the chain(s) of variable assignment in the text above, 5 variables are assigned the value 61876, they are: **SQKIG, TCNVS, SHSTB, VWKHI, and CVHMD**.",
+          "expected": [
+           "SQKIG",
+           "TCNVS",
+           "SHSTB",
+           "VWKHI",
+           "CVHMD"
+          ]
+         },
+         "131072": {
+          "score": 1.0,
+          "n": 1,
+          "status": "ok",
+          "note": null,
+          "prompt_n": 131081,
+          "from_reasoning": false,
+          "answer": "Answer: According to the chain(s) of variable assignment in the text above, 5 variables are assigned the value 16658, they are: **REIJT, GWKGV, UIQPI, VRJVD, and EIDDX**.",
+          "expected": [
+           "REIJT",
+           "GWKGV",
+           "UIQPI",
+           "VRJVD",
+           "EIDDX"
+          ]
+         }
+        }
+       },
+       "by_length": {
+        "4096": 1.0,
+        "16384": 1.0,
+        "32768": 1.0,
+        "65536": 1.0,
+        "131072": 1.0
+       },
+       "overall": 1.0,
+       "n_scored": 35,
+       "n_skipped": 0,
+       "n_error": 0,
+       "budget_s": null,
+       "elapsed_s": 681.4,
+       "answer_tokens": 2048,
+       "no_think": false
+      },
+      "speedup": null
+     }
+    }
+   }
+  },
   {
    "id": "2026-12-17-stdbench-deepseek-v4.1-flash-1214-2",
    "title": "stdbench: deepseek-v4.1-flash-1214",
